@@ -1,0 +1,2 @@
+// Shared build settings. Personal signing lives in Local.xcconfig (git-ignored).
+#include? "Local.xcconfig"
