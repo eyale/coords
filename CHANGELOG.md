@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2) — submitted for App Review 2026-12-16
 
 - Rewritten natively in SwiftUI (iOS 17+, iPhone and iPad), replacing the Flutter app.
 - Clean Architecture: `CoordsKit` package with Domain, Data and Presentation targets.
