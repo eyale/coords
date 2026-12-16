@@ -1,0 +1,21 @@
+included:
+  - Coords
+  - CoordsTests
+disabled_rules:
+  - trailing_comma
+  - todo
+opt_in_rules:
+  - empty_count
+  - first_where
+  - force_unwrapping
+  - implicit_return
+  - redundant_nil_coalescing
+  - sorted_imports
+  - unused_import
+line_length:
+  warning: 140
+  error: 200
+identifier_name:
+  min_length: 1
+type_body_length: 300
+file_length: 400
