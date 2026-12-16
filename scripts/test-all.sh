@@ -8,6 +8,6 @@ for pkg in Packages/*/; do
 done
 if command -v swiftlint > /dev/null; then
   echo "▶ swiftlint"
-  swiftlint lint --quiet
+  swiftlint lint --quiet --strict
 fi
 echo "✓ all green"
