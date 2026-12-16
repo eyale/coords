@@ -4,6 +4,7 @@ import SwiftUI
 enum Theme {
     enum Colors {
         static let brand = Color("AccentColor")
+        static let onBrand = Color("OnBrand")
         static let coral = Color("BrandCoral")
         static let surface = Color("Surface")
         static let card = Color("Card")
@@ -25,7 +26,7 @@ enum Theme {
     }
 
     enum Typography {
-        static let coordinate = Font.system(size: 34, weight: .semibold, design: .monospaced)
+        static let coordinate = Font.system(size: 30, weight: .semibold, design: .monospaced)
         static let label = Font.system(size: 12, weight: .semibold).width(.expanded)
         static let detail = Font.system(size: 15, weight: .regular, design: .monospaced)
     }

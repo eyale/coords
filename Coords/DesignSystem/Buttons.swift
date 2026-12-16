@@ -4,7 +4,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.Colors.onBrand)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(Theme.Colors.brand, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1)
