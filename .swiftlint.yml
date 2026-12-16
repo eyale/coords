@@ -1,6 +1,8 @@
 included:
   - Coords
-  - CoordsTests
+  - Packages
+excluded:
+  - Packages/*/.build
 disabled_rules:
   - trailing_comma
   - todo

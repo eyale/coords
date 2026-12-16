@@ -26,8 +26,8 @@ enum Theme {
     }
 
     enum Typography {
-        static let coordinate = Font.system(size: 30, weight: .semibold, design: .monospaced)
-        static let label = Font.system(size: 12, weight: .semibold).width(.expanded)
-        static let detail = Font.system(size: 15, weight: .regular, design: .monospaced)
+        static var coordinate: Font { .system(size: 30, weight: .semibold, design: .monospaced) }
+        static var label: Font { .system(size: 12, weight: .semibold).width(.expanded) }
+        static var detail: Font { .system(size: 15, weight: .regular, design: .monospaced) }
     }
 }

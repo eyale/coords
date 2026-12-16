@@ -1,20 +1,23 @@
+import CoordsData
+import CoordsDomain
+import CoordsPresentation
 import SwiftUI
 
 /// Composition root. The only place that knows concrete types from every layer.
 @MainActor
 final class AppDIContainer {
     // MARK: Data
-    private lazy var locationRepository: LocationRepository = CoreLocationRepository()
-    private lazy var headingRepository: HeadingRepository = CoreLocationHeadingRepository()
+    private lazy var locationRepository: any LocationRepository = CoreLocationRepository()
+    private lazy var headingRepository: any HeadingRepository = CoreLocationHeadingRepository()
 
-    private let mapProviders: [MapProvider] = [
+    private let mapProviders: [any MapProvider] = [
         AppleMapsProvider(),
         GoogleMapsProvider(),
         WazeMapsProvider()
     ]
 
     // MARK: Domain
-    private func makeFetchCurrentLocationUseCase() -> FetchCurrentLocationUseCase {
+    private func makeFetchCurrentLocationUseCase() -> any FetchCurrentLocationUseCase {
         DefaultFetchCurrentLocationUseCase(repository: locationRepository)
     }
 

@@ -1,46 +1,22 @@
 # Coords
 
-Shows your current latitude and longitude, lets you copy or share them, and opens them in Apple Maps, Google Maps or Waze.
+Shows your current latitude and longitude, lets you copy or share them, switch between DMS, UTM and MGRS, see altitude and compass heading, and open the point in Apple Maps, Google Maps or Waze.
 
-Native SwiftUI app, iOS 17+, iPhone and iPad. Version 2.0.0 replaces the 1.x Flutter app (same bundle ID `com.dev.honcharov.coords`). The Flutter code lives in git history before this change.
+Native SwiftUI, iOS 17+, iPhone and iPad. Version 2.0 replaces the 1.x Flutter app (same bundle ID `com.dev.honcharov.coords`); the Flutter code is in git history.
 
-## Build
+## Getting started
 
-The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen), so it never causes merge conflicts.
-
-```sh
-brew install xcodegen   # once
-xcodegen                # creates Coords.xcodeproj
+```bash
+brew install xcodegen swiftlint
+cp Config/Local.xcconfig.example Config/Local.xcconfig   # set DEVELOPMENT_TEAM
+xcodegen generate
 open Coords.xcodeproj
 ```
 
-Run `xcodegen` again after adding or moving files.
+Run the tests on the Mac (no simulator needed):
 
-## Architecture
-
-Clean Architecture + MVVM. Dependencies point inwards only: Presentation → Domain ← Data.
-
-```
-Coords/
-  App/            Composition root: CoordsApp, AppDIContainer (builds every object)
-  Domain/         Pure Swift, no frameworks
-    Entities/       Coordinate, LocationError
-    Repositories/   LocationRepository protocol
-    UseCases/       FetchCurrentLocationUseCase
-    Maps/           MapProvider protocol (Strategy pattern)
-  Data/           Framework-backed implementations
-    Repositories/   CoreLocationRepository (CLLocationManager → async/await)
-    Maps/           Apple Maps, Google Maps, Waze providers
-  Presentation/   SwiftUI views + @Observable view models
-    CoordsScreen/   CoordsView, CoordsViewModel, Components/
-    Common/         CoordinateFormatter
-    Splash/         SplashContainer (animated launch, glyph-mask reveal)
-  DesignSystem/   Theme tokens, gradient + shadow button styles, AnimatedBackground (MeshGradient on iOS 18+)
-  Resources/      Info.plist, Assets.xcassets (colors with light and dark variants)
+```bash
+scripts/test-all.sh
 ```
 
-Add a maps app: write a new `MapProvider` and add it to `AppDIContainer.mapProviders`.
-
-## Release
-
-Bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml`, run `xcodegen`, then Product › Archive in Xcode and upload to App Store Connect.
+More: [DEVELOPMENT.md](DEVELOPMENT.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/ROADMAP.md](docs/ROADMAP.md) · [CHANGELOG.md](CHANGELOG.md)

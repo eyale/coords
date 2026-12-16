@@ -2,11 +2,13 @@ import SwiftUI
 
 extension Theme {
     /// Brand gradient used on primary actions and the splash.
-    static let brandGradient = LinearGradient(
-        colors: [Color("BrandGradientStart"), Theme.Colors.brand],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
+    static var brandGradient: LinearGradient {
+        LinearGradient(
+            colors: [Color("BrandGradientStart"), Theme.Colors.brand],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
 }
 
 struct PrimaryButtonStyle: ButtonStyle {

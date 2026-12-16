@@ -28,7 +28,7 @@ In Claude Code: `/model sonnet` (or `haiku`, `opus`) switches the main session. 
 
 | Task | Model |
 |---|---|
-| `xcodegen`, build, fix any compile errors | Sonnet |
+| `xcodegen generate`, `scripts/test-all.sh`, build, fix any errors | Sonnet |
 | Run on device: permission flow, refresh, share, copy, each maps app, splash | (manual) |
 | Fix visual issues found on device | Sonnet, Opus if it's an animation problem |
 
@@ -36,8 +36,8 @@ In Claude Code: `/model sonnet` (or `haiku`, `opus`) switches the main session. 
 
 | Task | Model | Status |
 |---|---|---|
-| Unit tests: `CoordinateFormatter`, `CoordsViewModel` states, map provider URLs | Sonnet | Done (`CoordsTests/`) |
-| GitHub Actions: build + test on every PR (macOS runner) | Sonnet | Done |
+| Unit tests: formatter, view model, map provider URLs, UTM/MGRS | Sonnet | Done (`Packages/CoordsKit/Tests`) |
+| Local package `CoordsKit` (Domain / Data / Presentation), `scripts/test-all.sh` | Opus | Done |
 | SwiftLint with a small rule set | Haiku | Done |
 
 ## Phase 2: Ship 2.0.0
@@ -72,6 +72,6 @@ Anton reviews on the [design canvas](https://claude.ai/artifact/69MmWn39RgbzcgJb
 
 | Task | Model |
 |---|---|
-| Move Domain + Data into a local Swift package shared by app, widget and watch | Opus |
+| Share `CoordsKit` with the widget and watch targets | Opus |
 | Home and Lock Screen widget (WidgetKit) | Sonnet |
 | Watch app with complication | Opus to plan, Sonnet to build |
