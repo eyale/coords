@@ -25,11 +25,25 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
+  CoordsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: CoordsTests
+    dependencies:
+      - target: Coords
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dev.honcharov.coords.tests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Coords:
     build:
       targets:
         Coords: all
+    test:
+      targets:
+        - CoordsTests
     run:
       config: Debug
     archive:
