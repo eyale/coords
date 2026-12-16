@@ -78,6 +78,8 @@ targets:
       path: Watch/CoordsWatch/Resources/Info.plist
       properties:
         CFBundleDisplayName: Coords
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dev.honcharov.coords
         NSLocationWhenInUseUsageDescription: Coords shows your current coordinates. Your location never leaves your watch.
@@ -114,6 +116,8 @@ targets:
       path: Watch/CoordsWatchWidgets/Info.plist
       properties:
         CFBundleDisplayName: Coords
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
