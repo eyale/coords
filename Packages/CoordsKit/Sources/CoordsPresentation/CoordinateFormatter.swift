@@ -1,8 +1,14 @@
 import CoordsDomain
 import Foundation
 
-/// Turns a `Coordinate` into the strings the UI shows. Pure, so it is easy to test later.
 public enum CoordinateFormatter {
+    private static let minutesPerDegree = 60.0
+    private static let secondsPerMinute = 60.0
+    private static let secondsPrecision = 10.0
+    private static let fullTurnDegrees = 360.0
+    private static let compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    private static var compassSectorDegrees: Double { fullTurnDegrees / Double(compassPoints.count) }
+
     public static func decimal(_ value: Double, positive: String, negative: String) -> String {
         let hemisphere = value >= 0 ? positive : negative
         return String(format: "%.6f° %@", abs(value), hemisphere)
@@ -20,11 +26,17 @@ public enum CoordinateFormatter {
         let hemisphere = value >= 0 ? positive : negative
         let absolute = abs(value)
         var degrees = Int(absolute)
-        let minutesFull = (absolute - Double(degrees)) * 60
-        var minutes = Int(minutesFull)
-        var seconds = ((minutesFull - Double(minutes)) * 60 * 10).rounded() / 10
-        if seconds >= 60 { seconds = 0; minutes += 1 }
-        if minutes >= 60 { minutes = 0; degrees += 1 }
+        let totalMinutes = (absolute - Double(degrees)) * minutesPerDegree
+        var minutes = Int(totalMinutes)
+        var seconds = ((totalMinutes - Double(minutes)) * secondsPerMinute * secondsPrecision).rounded() / secondsPrecision
+        if seconds >= secondsPerMinute {
+            seconds = 0
+            minutes += 1
+        }
+        if Double(minutes) >= minutesPerDegree {
+            minutes = 0
+            degrees += 1
+        }
         return String(format: "%ld°%02ld′%04.1f″ %@", degrees, minutes, seconds, hemisphere)
     }
 
@@ -32,7 +44,6 @@ public enum CoordinateFormatter {
         dms(coordinate.latitude, positive: "N", negative: "S") + "  " + dms(coordinate.longitude, positive: "E", negative: "W")
     }
 
-    /// Plain signed pair that pastes cleanly into any maps search box.
     public static func shareText(_ coordinate: Coordinate) -> String {
         String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
     }
@@ -41,7 +52,13 @@ public enum CoordinateFormatter {
         guard let utm = UTMConverter.utm(latitude: coordinate.latitude, longitude: coordinate.longitude) else {
             return "Outside UTM range"
         }
-        return String(format: "%ld%@ %.0f E %.0f N", utm.zone, String(utm.band), utm.easting.rounded(.down), utm.northing.rounded(.down))
+        return String(
+            format: "%ld%@ %.0f E %.0f N",
+            utm.zone,
+            String(utm.band),
+            utm.easting.rounded(.down),
+            utm.northing.rounded(.down)
+        )
     }
 
     public static func mgrs(_ coordinate: Coordinate) -> String {
@@ -57,20 +74,24 @@ public enum CoordinateFormatter {
     }
 
     public static func altitude(_ coordinate: Coordinate) -> String? {
-        guard let meters = coordinate.altitude else { return nil }
+        guard let meters = coordinate.altitudeMeters else { return nil }
         return "\(Int(meters.rounded())) m above sea level"
     }
 
-    /// "NE 42°"
     public static func heading(_ degrees: Double) -> String {
-        let points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
-        let normalized = (degrees.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
-        let index = Int((normalized + 22.5) / 45) % 8
-        return "\(points[index]) \(Int(normalized.rounded()) % 360)°"
+        let normalized = normalizedDegrees(degrees)
+        let sector = Int((normalized + compassSectorDegrees / 2) / compassSectorDegrees) % compassPoints.count
+        let wholeDegrees = Int(normalized.rounded()) % Int(fullTurnDegrees)
+        return "\(compassPoints[sector]) \(wholeDegrees)°"
     }
 
     public static func accuracy(_ coordinate: Coordinate) -> String? {
-        guard let meters = coordinate.horizontalAccuracy else { return nil }
+        guard let meters = coordinate.horizontalAccuracyMeters else { return nil }
         return "± \(Int(meters.rounded())) m"
+    }
+
+    static func normalizedDegrees(_ degrees: Double) -> Double {
+        let remainder = degrees.truncatingRemainder(dividingBy: fullTurnDegrees)
+        return remainder < 0 ? remainder + fullTurnDegrees : remainder
     }
 }

@@ -1,3 +1,4 @@
+import CoordsDesign
 import SwiftUI
 
 @main
@@ -6,7 +7,7 @@ struct CoordsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SplashContainer {
+            GlyphRevealSplash(systemImage: "location.fill") {
                 container.makeCoordsScreen()
             }
         }

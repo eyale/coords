@@ -1,134 +1,130 @@
-import CoordsDomain
+import CoordsDesign
 import CoordsPresentation
 import SwiftUI
-import UIKit
 
 struct CoordinateCard: View {
-    let coordinate: Coordinate
-    let isRefreshing: Bool
-    var format: CoordinateFormat = .dms
-    var onCycleFormat: @MainActor () -> Void = {}
-    @State private var didCopy = false
+    let model: CoordinateCardModel
+    let onCopy: @MainActor () -> Void
+    let onCycleFormat: @MainActor () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+        VStack(alignment: .leading, spacing: CoordsSpacing.large) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.l) {
-                    value(label: "LATITUDE", text: CoordinateFormatter.latitude(coordinate))
-                    value(label: "LONGITUDE", text: CoordinateFormatter.longitude(coordinate))
+                VStack(alignment: .leading, spacing: CoordsSpacing.large) {
+                    CoordinateValue(label: "LATITUDE", text: model.latitudeText)
+                    CoordinateValue(label: "LONGITUDE", text: model.longitudeText)
                 }
-                Spacer(minLength: Theme.Spacing.s)
-                copyButton
+                Spacer(minLength: CoordsSpacing.small)
+                CopyButton(
+                    isConfirmed: model.isCopyConfirmed,
+                    accessibilityLabel: model.copyAccessibilityLabel,
+                    action: onCopy
+                )
             }
-
             Divider()
-
-            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-                Button {
-                    onCycleFormat()
-                } label: {
-                    HStack(spacing: Theme.Spacing.s) {
-                        Text(format.rawValue)
-                            .font(Theme.Typography.label)
-                            .foregroundStyle(Theme.Colors.coral)
-                            .frame(minWidth: 44, alignment: .leading)
-                        Text(CoordinateFormatter.string(coordinate, format: format))
-                            .font(Theme.Typography.detail)
-                            .foregroundStyle(Theme.Colors.inkPrimary)
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(1)
-                            .contentTransition(.interpolate)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Theme.Colors.inkSecondary)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .animation(.smooth(duration: 0.25), value: format)
-                .sensoryFeedback(.selection, trigger: format)
-                .accessibilityLabel("\(format.rawValue): \(CoordinateFormatter.string(coordinate, format: format))")
-                .accessibilityHint("Switches the coordinate format")
-                footer
-                if let altitude = CoordinateFormatter.altitude(coordinate) {
-                    Label(altitude, systemImage: "mountain.2")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.Colors.inkSecondary)
+            VStack(alignment: .leading, spacing: CoordsSpacing.xxSmall) {
+                SecondaryFormatRow(model: model, action: onCycleFormat)
+                CoordinateFootnote(model: model)
+                if let altitudeText = model.altitudeText {
+                    Label(altitudeText, systemImage: "mountain.2")
+                        .font(CoordsTypography.caption)
+                        .foregroundStyle(CoordsPalette.inkSecondary)
                 }
             }
         }
-        .padding(Theme.Spacing.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
-            shape
-                .fill(.ultraThinMaterial)
-                .overlay { shape.fill(Theme.Colors.card.opacity(0.55)) }
-                .overlay {
-                    // Light catches the top edge; fades out towards the bottom.
-                    shape.strokeBorder(
-                        LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
-                        lineWidth: 1
-                    )
-                }
-        }
-        .shadow(color: Theme.Colors.brand.opacity(0.08), radius: 20, y: 10)
-        .opacity(isRefreshing ? 0.6 : 1)
-        .animation(.smooth, value: isRefreshing)
+        .glassCard()
+        .opacity(model.isRefreshing ? CoordsOpacity.refreshingContent : 1)
+        .coordsAnimation(CoordsMotion.dimming, value: model.isRefreshing)
         .accessibilityElement(children: .contain)
     }
+}
 
-    private func value(label: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(label)
-                .font(Theme.Typography.label)
-                .foregroundStyle(Theme.Colors.coral)
+private struct CoordinateValue: View {
+    let label: String
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: CoordsSpacing.xxSmall) {
+            SectionLabel(label)
             Text(text)
-                .font(Theme.Typography.coordinate)
-                .foregroundStyle(Theme.Colors.inkPrimary)
-                .minimumScaleFactor(0.6)
+                .font(CoordsTypography.coordinateValue)
+                .foregroundStyle(CoordsPalette.inkPrimary)
+                .minimumScaleFactor(CoordsTypography.coordinateMinimumScale)
                 .lineLimit(1)
                 .contentTransition(.numericText())
-                .animation(.snappy, value: text)
+                .coordsAnimation(CoordsMotion.valueChange, value: text)
                 .textSelection(.enabled)
         }
     }
+}
 
-    private var footer: some View {
-        HStack(spacing: Theme.Spacing.s) {
-            if isRefreshing {
+private struct SecondaryFormatRow: View {
+    let model: CoordinateCardModel
+    let action: @MainActor () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: CoordsSpacing.small) {
+                SectionLabel(model.secondaryFormatName)
+                    .frame(minWidth: CoordsMetrics.formatLabelMinWidth, alignment: .leading)
+                Text(model.secondaryValueText)
+                    .font(CoordsTypography.coordinateDetail)
+                    .foregroundStyle(CoordsPalette.inkPrimary)
+                    .minimumScaleFactor(CoordsTypography.detailMinimumScale)
+                    .lineLimit(1)
+                    .contentTransition(.interpolate)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(CoordsTypography.chevron)
+                    .foregroundStyle(CoordsPalette.inkSecondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .coordsAnimation(CoordsMotion.formatSwitch, value: model.secondaryFormatName)
+        .sensoryFeedback(.selection, trigger: model.secondaryFormatName)
+        .accessibilityLabel(model.secondaryAccessibilityLabel)
+        .accessibilityHint("Switches the coordinate format")
+    }
+}
+
+private struct CoordinateFootnote: View {
+    let model: CoordinateCardModel
+
+    var body: some View {
+        HStack(spacing: CoordsSpacing.small) {
+            if model.isRefreshing {
                 ProgressView().controlSize(.mini)
                 Text("Updating…")
             } else {
-                if let accuracy = CoordinateFormatter.accuracy(coordinate) {
-                    Text(accuracy)
+                if let accuracyText = model.accuracyText {
+                    Text(accuracyText)
                     Text("·")
                 }
-                Text("Updated \(coordinate.timestamp, style: .relative) ago")
+                Text("Updated \(model.updatedAt, style: .relative) ago")
             }
         }
-        .font(.footnote)
-        .foregroundStyle(Theme.Colors.inkSecondary)
+        .font(CoordsTypography.caption)
+        .foregroundStyle(CoordsPalette.inkSecondary)
     }
+}
 
-    private var copyButton: some View {
-        Button {
-            UIPasteboard.general.string = CoordinateFormatter.shareText(coordinate)
-            didCopy = true
-            Task {
-                try? await Task.sleep(for: .seconds(1.5))
-                didCopy = false
-            }
-        } label: {
-            Image(systemName: didCopy ? "checkmark" : "doc.on.doc")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Theme.Colors.brand)
-                .frame(width: 44, height: 44)
-                .background(Theme.Colors.brand.opacity(0.1), in: Circle())
-                .contentTransition(.symbolEffect(.replace))
+private struct CopyButton: View {
+    let isConfirmed: Bool
+    let accessibilityLabel: String
+    let action: @MainActor () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            IconBadge(
+                systemImage: isConfirmed ? "checkmark" : "doc.on.doc",
+                style: .tinted(CoordsPalette.brand),
+                diameter: CoordsMetrics.minimumTouchTarget,
+                glyphFont: CoordsTypography.iconButtonGlyph
+            )
+            .contentTransition(.symbolEffect(.replace))
         }
-        .accessibilityLabel(didCopy ? "Copied" : "Copy coordinates")
-        .sensoryFeedback(.success, trigger: didCopy) { _, new in new }
+        .accessibilityLabel(accessibilityLabel)
+        .sensoryFeedback(.success, trigger: isConfirmed) { _, isNowConfirmed in isNowConfirmed }
     }
 }

@@ -1,17 +1,20 @@
 #if os(iOS)
 import CoordsDomain
 import CoreLocation
+import Foundation
 
-/// Streams compass headings from `CLLocationManager`. Uses true north when available.
 @MainActor
 public final class CoreLocationHeadingRepository: NSObject, HeadingRepository {
+    private static let minimumHeadingChangeDegrees: CLLocationDegrees = 2
+
     private let manager = CLLocationManager()
-    private var continuation: AsyncStream<Double>.Continuation?
+    private var activeContinuation: AsyncStream<Double>.Continuation?
+    private var activeStreamID: UUID?
 
     override public init() {
         super.init()
         manager.delegate = self
-        manager.headingFilter = 2
+        manager.headingFilter = Self.minimumHeadingChangeDegrees
     }
 
     public func headings() -> AsyncStream<Double> {
@@ -20,24 +23,33 @@ public final class CoreLocationHeadingRepository: NSObject, HeadingRepository {
             continuation.finish()
             return stream
         }
-        self.continuation?.finish()
-        self.continuation = continuation
+        let streamID = UUID()
+        activeContinuation?.finish()
+        activeContinuation = continuation
+        activeStreamID = streamID
         continuation.onTermination = { [weak self] _ in
-            Task { @MainActor in
-                self?.manager.stopUpdatingHeading()
+            Task { @MainActor [weak self] in
+                self?.stopUpdating(streamID: streamID)
             }
         }
         manager.startUpdatingHeading()
         return stream
+    }
+
+    private func stopUpdating(streamID: UUID) {
+        guard activeStreamID == streamID else { return }
+        manager.stopUpdatingHeading()
+        activeContinuation = nil
+        activeStreamID = nil
     }
 }
 
 extension CoreLocationHeadingRepository: CLLocationManagerDelegate {
     nonisolated public func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
         guard newHeading.headingAccuracy >= 0 else { return }
-        let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        let degrees = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
         MainActor.assumeIsolated {
-            _ = continuation?.yield(value)
+            _ = activeContinuation?.yield(degrees)
         }
     }
 }

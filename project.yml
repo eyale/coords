@@ -33,6 +33,8 @@ targets:
         product: CoordsData
       - package: CoordsKit
         product: CoordsPresentation
+      - package: CoordsKit
+        product: CoordsDesign
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dev.honcharov.coords

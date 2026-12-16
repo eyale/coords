@@ -25,7 +25,6 @@ public struct GoogleMapsProvider: MapProvider {
     public let name = "Google Maps"
 
     public func url(for coordinate: Coordinate) -> URL? {
-        // Universal link: opens the Google Maps app when installed, Safari otherwise.
         var components = URLComponents(string: "https://www.google.com/maps/search/")
         components?.queryItems = [
             URLQueryItem(name: "api", value: "1"),

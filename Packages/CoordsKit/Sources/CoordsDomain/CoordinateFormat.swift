@@ -1,6 +1,5 @@
 import Foundation
 
-/// Secondary notations shown under the decimal coordinates.
 public enum CoordinateFormat: String, CaseIterable, Sendable {
     case dms = "DMS"
     case utm = "UTM"

@@ -1,26 +1,23 @@
 import Foundation
 
-/// A point on Earth captured at a moment in time.
 public struct Coordinate: Equatable, Sendable {
     public let latitude: Double
     public let longitude: Double
-    /// Radius of uncertainty in metres. `nil` when unknown.
-    public let horizontalAccuracy: Double?
+    public let horizontalAccuracyMeters: Double?
     public let timestamp: Date
-    /// Metres above sea level. `nil` when the device couldn't measure it.
-    public let altitude: Double?
+    public let altitudeMeters: Double?
 
     public init(
         latitude: Double,
         longitude: Double,
-        horizontalAccuracy: Double?,
+        horizontalAccuracyMeters: Double?,
         timestamp: Date,
-        altitude: Double? = nil
+        altitudeMeters: Double? = nil
     ) {
         self.latitude = latitude
         self.longitude = longitude
-        self.horizontalAccuracy = horizontalAccuracy
+        self.horizontalAccuracyMeters = horizontalAccuracyMeters
         self.timestamp = timestamp
-        self.altitude = altitude
+        self.altitudeMeters = altitudeMeters
     }
 }

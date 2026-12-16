@@ -23,6 +23,8 @@ Definition of done: package tests green, 0 SwiftLint warnings, 0 Xcode build war
 | Need | Go to |
 |---|---|
 | Layers, data flow, concurrency | `ARCHITECTURE.md` |
+| Tokens, components, UI rules | `DESIGN.md` |
+| Naming, dumb views, DRY, concurrency checklist | `CODE_QUALITY.md` |
 | Setup, everyday commands, model routing | `DEVELOPMENT.md` |
 | Plan and status | `docs/ROADMAP.md` |
 | Design | [design canvas](https://claude.ai/artifact/69MmWn39RgbzcgJbyAJFSt) |
@@ -32,7 +34,9 @@ Definition of done: package tests green, 0 SwiftLint warnings, 0 Xcode build war
 1. **Dependency direction:** `CoordsDomain` imports only Foundation. `CoordsData` and `CoordsPresentation` import Domain. The app target is the composition root (`App/AppDIContainer.swift`) plus SwiftUI views.
 2. **Extend, don't branch:** a new maps app is a new `MapProvider`; a new notation is a `CoordinateFormat` case plus a formatter function.
 3. **Concurrency:** Swift 6 strict. `@MainActor @Observable` view models; CoreLocation delegates are `nonisolated` and hop with `MainActor.assumeIsolated`.
-4. **UI:** colours only from `Theme.Colors` (asset catalog, light + dark); every animation respects Reduce Motion; numbers use `.monospaced` / `.numericText()`.
-5. **Tests first** for Domain and Presentation logic, with fakes; never real CoreLocation in tests.
-6. **Lint:** fix warnings in code; don't disable rules to silence them.
-7. **Git:** commit and push only when the owner asks.
+4. **UI:** only `CoordsDesign` tokens and components, no magic numbers; every animation respects Reduce Motion (`DESIGN.md`).
+5. **Dumb views:** views render display models and call view model methods; no formatting, decisions, platform calls or `Task`s in views.
+6. **No comments:** self-descriptive names instead (`CODE_QUALITY.md`).
+7. **Tests first** for Domain and Presentation logic, with fakes; never real CoreLocation in tests.
+8. **Lint:** fix warnings in code; don't disable rules to silence them.
+9. **Git:** commit and push only when the owner asks.

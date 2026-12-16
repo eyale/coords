@@ -3,34 +3,52 @@
 Clean Architecture + MVVM. Dependencies point inwards only.
 
 ```
-Coords (app target)                 composition root + SwiftUI views
-  App/            CoordsApp, AppDIContainer (builds every object)
-  DesignSystem/   Theme tokens, button styles, AnimatedBackground
-  Features/Coords CoordsView + Components (card, compass, locating, messages)
-  Features/Splash SplashContainer (animated launch)
-  Resources/      Info.plist, Assets.xcassets (light + dark colours)
+Coords (app target)                  composition root + dumb SwiftUI views
+  App/             CoordsApp, AppDIContainer (builds every object)
+  App/Adapters     SystemClipboard, SystemURLOpener (UIKit behind Presentation ports)
+  Features/Coords  CoordsView + Components (card, actions, compass, locating)
+  Resources/       Info.plist, Assets.xcassets (AppIcon, AccentColor, LaunchBackground)
         │
         ▼
-Packages/CoordsKit                   local Swift package, `swift test` on the Mac
-  CoordsPresentation   CoordsViewModel (@MainActor @Observable), CoordinateFormatter
+Packages/CoordsKit                    local Swift package, `swift test` on the Mac
+  CoordsDesign         tokens (palette, typography, spacing, radii, elevation, motion)
+                       + reusable components (buttons, glass card, badges, splash, background)
+  CoordsPresentation   CoordsViewModel, display models, ports, CoordinateFormatter
   CoordsData           CoreLocationRepository, CoreLocationHeadingRepository, map providers
   CoordsDomain         Coordinate, CoordinateFormat, LocationError, repository protocols,
                        use cases, MapProvider (Strategy), UTMConverter (UTM + MGRS)
 ```
 
-`CoordsPresentation` → `CoordsDomain` ← `CoordsData`. Only `AppDIContainer` sees concrete Data types.
+`CoordsPresentation` → `CoordsDomain` ← `CoordsData`. `CoordsDesign` depends on nothing but SwiftUI. Only `AppDIContainer` sees concrete Data types and adapters.
+
+## Layers and their jobs
+
+| Layer | Owns | Never does |
+|---|---|---|
+| Domain | Entities, rules, use cases, protocols | Import UIKit/SwiftUI/CoreLocation |
+| Data | CoreLocation, URL schemes | Hold UI state |
+| Presentation | State machine, display models (`CoordinateCardModel`, `HeadingBadgeModel`, `StatusMessage`), formatting, ports (`ClipboardWriting`, `ExternalURLOpening`) | Import SwiftUI or UIKit |
+| Design | Tokens and generic components | Know about coordinates or view models |
+| App views | Layout from display models; forward taps to view model methods | Format, decide, copy, open URLs, start `Task`s |
 
 ## Data flow
 
 1. `CoordsView` appears → `CoordsViewModel.onAppear()` → `FetchCurrentLocationUseCase` → `LocationRepository.currentLocation()`.
-2. `CoreLocationRepository` asks for permission if needed, calls `requestLocation()`, and resumes a checked continuation from the delegate.
-3. The view model maps the result to `State` (`loading`, `loaded`, `denied`, `failed`) and keeps the last fix during refresh.
-4. `trackHeading()` reads `ObserveHeadingUseCase`'s `AsyncStream` for as long as the view's task lives.
+2. The use case races the repository against `timeout` (15 s, injected clock). The loser is cancelled; a timeout throws `LocationError.timedOut`.
+3. `CoreLocationRepository` asks for permission if needed (all callers wait on one prompt), calls `requestLocation()`, and resumes a checked continuation from the delegate.
+4. The view model maps the result to `State`, keeps the last fix during refresh, and exposes `content: CoordsScreenContent` (`blank`, `locating`, `coordinates(card)`, `status(message)`).
+5. `trackHeading()` reads the heading stream for as long as the view's task lives and unwraps angles so the arrow turns the short way.
+6. When the scene becomes active in `denied` or `failed`, the view model retries (user may have fixed Settings).
 
 ## Concurrency
 
-Swift 6 strict concurrency. Repositories and view models are `@MainActor`. CoreLocation delegate methods are `nonisolated` and hop back with `MainActor.assumeIsolated` (the managers are created on the main thread, so callbacks arrive there). One location request at a time: a new one cancels the previous continuation with `LocationError.cancelled`.
+Swift 6 strict, complete checking. Rules in `CODE_QUALITY.md` › Concurrency. Key points:
+
+- Repositories, use cases and view models are `@MainActor`. CoreLocation delegate methods are `nonisolated` and hop with `MainActor.assumeIsolated` (managers are created on main).
+- Every continuation is resumed exactly once: pending requests are stored with an id; a newer request cancels the older one with `.cancelled`; task cancellation only completes its own request.
+- Heading streams carry an id so a finished stream can't stop a newer one.
+- View model `Task`s capture `[weak self]`, are stored, and are cancelled before being replaced.
 
 ## Platform code
 
-CoreLocation types in `CoordsData` are `#if os(iOS)`, so the package builds and tests on macOS without them.
+CoreLocation types in `CoordsData` are `#if os(iOS)`, so the package builds and tests on macOS. `CoordsDesign` builds on both (dynamic colours via `UIColor`/`NSColor`).

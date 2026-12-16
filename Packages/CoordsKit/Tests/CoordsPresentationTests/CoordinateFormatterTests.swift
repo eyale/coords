@@ -4,8 +4,8 @@ import Foundation
 import Testing
 
 struct CoordinateFormatterTests {
-    private let eiffel = Coordinate(latitude: 48.858370, longitude: 2.294481, horizontalAccuracy: 4.6, timestamp: .now)
-    private let rio = Coordinate(latitude: -22.951916, longitude: -43.210487, horizontalAccuracy: nil, timestamp: .now)
+    private let eiffel = Coordinate(latitude: 48.858370, longitude: 2.294481, horizontalAccuracyMeters: 4.6, timestamp: .now)
+    private let rio = Coordinate(latitude: -22.951916, longitude: -43.210487, horizontalAccuracyMeters: nil, timestamp: .now)
 
     @Test func decimalAddsHemisphere() {
         #expect(CoordinateFormatter.latitude(eiffel) == "48.858370° N")
@@ -18,8 +18,7 @@ struct CoordinateFormatterTests {
         #expect(CoordinateFormatter.dms(eiffel) == "48°51′30.1″ N  2°17′40.1″ E")
     }
 
-    @Test func dmsCarriesRoundedSeconds() {
-        // 0.9999999° rounds to 60.0″, which must carry into the minutes and degrees.
+    @Test func dmsCarriesSixtySecondsIntoMinutesAndDegrees() {
         #expect(CoordinateFormatter.dms(0.9999999, positive: "N", negative: "S") == "1°00′00.0″ N")
     }
 
@@ -40,7 +39,7 @@ struct CoordinateFormatterExtrasTests {
     }
 
     @Test func altitude() {
-        let point = Coordinate(latitude: 0, longitude: 0, horizontalAccuracy: nil, timestamp: .now, altitude: 35.4)
+        let point = Coordinate(latitude: 0, longitude: 0, horizontalAccuracyMeters: nil, timestamp: .now, altitudeMeters: 35.4)
         #expect(CoordinateFormatter.altitude(point) == "35 m above sea level")
     }
 

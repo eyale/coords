@@ -13,8 +13,7 @@ struct UTMConverterTests {
         let mgrs: String
     }
 
-    // Reference values from pyproj (UTM) and the `mgrs` library.
-    static let cases: [Case] = [
+    static let pyprojReferenceCases: [Case] = [
         Case(
             latitude: 48.858370, longitude: 2.294481, zone: 31, band: "U",
             easting: 448_250.6, northing: 5_411_951.6, mgrs: "31U DQ 48250 11951"
@@ -33,7 +32,7 @@ struct UTMConverterTests {
         )
     ]
 
-    @Test(arguments: cases)
+    @Test(arguments: pyprojReferenceCases)
     func utm(_ item: Case) throws {
         let utm = try #require(UTMConverter.utm(latitude: item.latitude, longitude: item.longitude))
         #expect(utm.zone == item.zone)
@@ -42,7 +41,7 @@ struct UTMConverterTests {
         #expect(abs(utm.northing - item.northing) < 0.5)
     }
 
-    @Test(arguments: cases)
+    @Test(arguments: pyprojReferenceCases)
     func mgrs(_ item: Case) {
         #expect(UTMConverter.mgrs(latitude: item.latitude, longitude: item.longitude) == item.mgrs)
     }

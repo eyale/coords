@@ -4,7 +4,7 @@ import Foundation
 import Testing
 
 struct MapProviderTests {
-    private let point = Coordinate(latitude: 48.85837, longitude: 2.294481, horizontalAccuracy: nil, timestamp: .now)
+    private let point = Coordinate(latitude: 48.85837, longitude: 2.294481, horizontalAccuracyMeters: nil, timestamp: .now)
 
     @Test func appleMaps() {
         #expect(AppleMapsProvider().url(for: point)?.absoluteString == "https://maps.apple.com/?ll=48.85837,2.294481&q=48.85837,2.294481")

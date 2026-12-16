@@ -1,14 +1,13 @@
 #if os(iOS)
 import CoordsDomain
 import CoreLocation
+import Foundation
 
-/// `LocationRepository` backed by `CLLocationManager`.
-/// Bridges the delegate callbacks to async/await with checked continuations.
 @MainActor
 public final class CoreLocationRepository: NSObject, LocationRepository {
     private let manager: CLLocationManager
-    private var authorizationContinuation: CheckedContinuation<CLAuthorizationStatus, Never>?
-    private var locationContinuation: CheckedContinuation<Coordinate, any Error>?
+    private var authorizationWaiters: [CheckedContinuation<CLAuthorizationStatus, Never>] = []
+    private var pendingLocationRequest: PendingLocationRequest?
 
     override public init() {
         manager = CLLocationManager()
@@ -18,71 +17,106 @@ public final class CoreLocationRepository: NSObject, LocationRepository {
     }
 
     public func currentLocation() async throws -> Coordinate {
-        let status = await authorizationStatus()
-        guard status == .authorizedWhenInUse || status == .authorizedAlways else {
-            throw LocationError.permissionDenied
-        }
+        let status = await resolvedAuthorizationStatus()
+        guard status.allowsLocationUpdates else { throw LocationError.permissionDenied }
+        try Task.checkCancellation()
 
-        // Only one request in flight: a new one replaces the previous.
-        locationContinuation?.resume(throwing: LocationError.cancelled)
-        locationContinuation = nil
-
-        return try await withCheckedThrowingContinuation { continuation in
-            locationContinuation = continuation
-            manager.requestLocation()
+        completePendingLocationRequest(with: .failure(.cancelled))
+        let requestID = UUID()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                pendingLocationRequest = PendingLocationRequest(id: requestID, continuation: continuation)
+                manager.requestLocation()
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                self?.completePendingLocationRequest(with: .failure(.cancelled), onlyIfID: requestID)
+            }
         }
     }
 
-    private func authorizationStatus() async -> CLAuthorizationStatus {
+    private func resolvedAuthorizationStatus() async -> CLAuthorizationStatus {
         let current = manager.authorizationStatus
         guard current == .notDetermined else { return current }
         return await withCheckedContinuation { continuation in
-            authorizationContinuation = continuation
-            manager.requestWhenInUseAuthorization()
+            authorizationWaiters.append(continuation)
+            if authorizationWaiters.count == 1 {
+                manager.requestWhenInUseAuthorization()
+            }
         }
     }
 
-    private func finish(with result: Result<Coordinate, LocationError>) {
-        guard let continuation = locationContinuation else { return }
-        locationContinuation = nil
-        continuation.resume(with: result.mapError { $0 as any Error })
+    private func resumeAuthorizationWaiters(with status: CLAuthorizationStatus) {
+        let waiters = authorizationWaiters
+        authorizationWaiters.removeAll()
+        waiters.forEach { $0.resume(returning: status) }
     }
+
+    private func completePendingLocationRequest(
+        with result: Result<Coordinate, LocationError>,
+        onlyIfID expectedID: UUID? = nil
+    ) {
+        guard let request = pendingLocationRequest else { return }
+        if let expectedID, request.id != expectedID { return }
+        pendingLocationRequest = nil
+        request.continuation.resume(with: result.mapError { $0 as any Error })
+    }
+}
+
+private struct PendingLocationRequest {
+    let id: UUID
+    let continuation: CheckedContinuation<Coordinate, any Error>
 }
 
 extension CoreLocationRepository: CLLocationManagerDelegate {
     nonisolated public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
+        guard status != .notDetermined else { return }
         MainActor.assumeIsolated {
-            guard status != .notDetermined, let continuation = authorizationContinuation else { return }
-            authorizationContinuation = nil
-            continuation.resume(returning: status)
+            resumeAuthorizationWaiters(with: status)
         }
     }
 
     nonisolated public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
-        let coordinate = Coordinate(
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude,
-            horizontalAccuracy: location.horizontalAccuracy >= 0 ? location.horizontalAccuracy : nil,
-            timestamp: location.timestamp,
-            altitude: location.verticalAccuracy > 0 ? location.altitude : nil
-        )
+        let coordinate = Coordinate(location: location)
         MainActor.assumeIsolated {
-            finish(with: .success(coordinate))
+            completePendingLocationRequest(with: .success(coordinate))
         }
     }
 
     nonisolated public func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
-        let mapped: LocationError
-        if let clError = error as? CLError, clError.code == .denied {
-            mapped = .permissionDenied
-        } else {
-            mapped = .unavailable
-        }
+        let locationError = LocationError(coreLocationError: error)
         MainActor.assumeIsolated {
-            finish(with: .failure(mapped))
+            completePendingLocationRequest(with: .failure(locationError))
         }
+    }
+}
+
+private extension CLAuthorizationStatus {
+    var allowsLocationUpdates: Bool {
+        self == .authorizedWhenInUse || self == .authorizedAlways
+    }
+}
+
+private extension Coordinate {
+    init(location: CLLocation) {
+        let hasHorizontalAccuracy = location.horizontalAccuracy >= 0
+        let hasAltitude = location.verticalAccuracy > 0
+        self.init(
+            latitude: location.coordinate.latitude,
+            longitude: location.coordinate.longitude,
+            horizontalAccuracyMeters: hasHorizontalAccuracy ? location.horizontalAccuracy : nil,
+            timestamp: location.timestamp,
+            altitudeMeters: hasAltitude ? location.altitude : nil
+        )
+    }
+}
+
+private extension LocationError {
+    init(coreLocationError: any Error) {
+        let isDenied = (coreLocationError as? CLError)?.code == .denied
+        self = isDenied ? .permissionDenied : .unavailable
     }
 }
 #endif

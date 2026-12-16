@@ -8,3 +8,6 @@
 - DMS, UTM and MGRS (tap to switch), altitude, compass heading.
 - Animated launch, drifting gradient background, soft shadows, animations (respect Reduce Motion).
 - Light and dark mode.
+- Locating gives up after 15 seconds and shows "Try again"; returning to the app retries automatically after a failure or denied access.
+- `CoordsDesign` package: design tokens and reusable components; views are dumb and driven by display models.
+- Concurrency hardening: one permission prompt for all callers, cancellation only completes its own request, heading stream id guard.
