@@ -7,4 +7,6 @@ struct Coordinate: Equatable, Sendable {
     /// Radius of uncertainty in metres. `nil` when unknown.
     let horizontalAccuracy: Double?
     let timestamp: Date
+    /// Metres above sea level. `nil` when the device couldn't measure it.
+    var altitude: Double? = nil
 }

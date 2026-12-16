@@ -37,8 +37,8 @@ In Claude Code: `/model sonnet` (or `haiku`, `opus`) switches the main session. 
 | Task | Model | Status |
 |---|---|---|
 | Unit tests: `CoordinateFormatter`, `CoordsViewModel` states, map provider URLs | Sonnet | Done (`CoordsTests/`) |
-| GitHub Actions: build + test on every PR (macOS runner) | Sonnet | |
-| SwiftLint with a small rule set | Haiku | |
+| GitHub Actions: build + test on every PR (macOS runner) | Sonnet | Done |
+| SwiftLint with a small rule set | Haiku | Done |
 
 ## Phase 2: Ship 2.0.0
 
@@ -60,13 +60,13 @@ Anton reviews on the [design canvas](https://claude.ai/artifact/69MmWn39RgbzcgJb
 
 ## Phase 4: Features
 
-| Feature | Model |
-|---|---|
-| Saved places (SwiftData), history list with swipe to delete | Opus to design the Domain/Data split, Sonnet to build |
-| More formats: DMS (done), UTM, MGRS, plus altitude and accuracy details | Sonnet |
-| Compass heading | Sonnet |
-| App Intents / Siri: "What are my coordinates?" | Sonnet |
-| Localization (Ukrainian, English) | Haiku |
+| Feature | Model | Status |
+|---|---|---|
+| Saved places (SwiftData), history list with swipe to delete | Opus to design the Domain/Data split, Sonnet to build | |
+| More formats: DMS, UTM, MGRS (tap to switch), altitude | Sonnet | Done |
+| Compass heading | Sonnet | Done |
+| App Intents / Siri: "What are my coordinates?" | Sonnet | |
+| Localization (Ukrainian, English) | Haiku | |
 
 ## Phase 5: Widget and Apple Watch
 

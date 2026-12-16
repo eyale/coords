@@ -27,6 +27,7 @@ struct CoordsView: View {
         .frame(maxWidth: .infinity)
         .background { AnimatedBackground() }
         .task { await viewModel.onAppear() }
+        .task { await viewModel.trackHeading() }
         .onChange(of: scenePhase) { _, phase in
             // Coming back from Settings after granting access.
             if phase == .active, viewModel.state == .denied {
@@ -36,6 +37,19 @@ struct CoordsView: View {
     }
 
     private var header: some View {
+        HStack(alignment: .top) {
+            headerTitles
+            Spacer(minLength: Theme.Spacing.s)
+            if let heading = viewModel.heading {
+                CompassBadge(heading: heading)
+                    .padding(.top, Theme.Spacing.m + 4)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewModel.heading == nil)
+    }
+
+    private var headerTitles: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text("Coords")
                 .font(.largeTitle.bold())
@@ -85,7 +99,12 @@ struct CoordsView: View {
 
     private func loaded(_ coordinate: Coordinate) -> some View {
         VStack(spacing: Theme.Spacing.m) {
-            CoordinateCard(coordinate: coordinate, isRefreshing: viewModel.isLoading)
+            CoordinateCard(
+                coordinate: coordinate,
+                isRefreshing: viewModel.isLoading,
+                format: viewModel.secondaryFormat,
+                onCycleFormat: { viewModel.cycleFormat() }
+            )
                 .offset(y: hasAppeared ? 0 : 24)
                 .opacity(hasAppeared ? 1 : 0)
             Spacer(minLength: 0)

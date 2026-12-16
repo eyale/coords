@@ -57,7 +57,8 @@ extension CoreLocationRepository: CLLocationManagerDelegate {
             latitude: location.coordinate.latitude,
             longitude: location.coordinate.longitude,
             horizontalAccuracy: location.horizontalAccuracy >= 0 ? location.horizontalAccuracy : nil,
-            timestamp: location.timestamp
+            timestamp: location.timestamp,
+            altitude: location.verticalAccuracy > 0 ? location.altitude : nil
         )
         MainActor.assumeIsolated {
             locationContinuation?.resume(returning: coordinate)

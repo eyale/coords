@@ -31,3 +31,21 @@ struct CoordinateFormatterTests {
         #expect(CoordinateFormatter.accuracy(rio) == nil)
     }
 }
+
+struct CoordinateFormatterExtrasTests {
+    @Test(arguments: [(0.0, "N 0°"), (42.4, "NE 42°"), (359.6, "N 0°"), (-90.0, "W 270°"), (200.0, "S 200°")])
+    func heading(degrees: Double, expected: String) {
+        #expect(CoordinateFormatter.heading(degrees) == expected)
+    }
+
+    @Test func altitude() {
+        let point = Coordinate(latitude: 0, longitude: 0, horizontalAccuracy: nil, timestamp: .now, altitude: 35.4)
+        #expect(CoordinateFormatter.altitude(point) == "35 m above sea level")
+    }
+
+    @Test func formatsCycle() {
+        #expect(CoordinateFormat.dms.next == .utm)
+        #expect(CoordinateFormat.utm.next == .mgrs)
+        #expect(CoordinateFormat.mgrs.next == .dms)
+    }
+}

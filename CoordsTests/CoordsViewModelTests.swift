@@ -10,6 +10,18 @@ final class FakeFetchCurrentLocation: FetchCurrentLocationUseCase {
 }
 
 @MainActor
+final class FakeObserveHeading: ObserveHeadingUseCase {
+    let values: [Double]
+    init(_ values: [Double]) { self.values = values }
+    func execute() -> AsyncStream<Double> {
+        AsyncStream { continuation in
+            values.forEach { continuation.yield($0) }
+            continuation.finish()
+        }
+    }
+}
+
+@MainActor
 struct CoordsViewModelTests {
     private let point = Coordinate(latitude: 1, longitude: 2, horizontalAccuracy: 5, timestamp: .now)
 
@@ -51,5 +63,22 @@ struct CoordsViewModelTests {
         #expect(sut.mapURL(for: AppleMapsProvider()) == nil)
         await sut.locate()
         #expect(sut.mapURL(for: AppleMapsProvider()) != nil)
+    }
+
+    @Test func tracksLatestHeading() async {
+        let sut = CoordsViewModel(
+            fetchCurrentLocation: FakeFetchCurrentLocation(.success(point)),
+            observeHeading: FakeObserveHeading([10, 20, 30]),
+            mapProviders: []
+        )
+        await sut.trackHeading()
+        #expect(sut.heading == 30)
+    }
+
+    @Test func cyclesSecondaryFormat() {
+        let (sut, _) = makeSUT(.success(point))
+        #expect(sut.secondaryFormat == .dms)
+        sut.cycleFormat()
+        #expect(sut.secondaryFormat == .utm)
     }
 }

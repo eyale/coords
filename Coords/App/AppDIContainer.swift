@@ -5,6 +5,7 @@ import SwiftUI
 final class AppDIContainer {
     // MARK: Data
     private lazy var locationRepository: LocationRepository = CoreLocationRepository()
+    private lazy var headingRepository: HeadingRepository = CoreLocationHeadingRepository()
 
     private let mapProviders: [MapProvider] = [
         AppleMapsProvider(),
@@ -21,6 +22,7 @@ final class AppDIContainer {
     func makeCoordsViewModel() -> CoordsViewModel {
         CoordsViewModel(
             fetchCurrentLocation: makeFetchCurrentLocationUseCase(),
+            observeHeading: DefaultObserveHeadingUseCase(repository: headingRepository),
             mapProviders: mapProviders
         )
     }

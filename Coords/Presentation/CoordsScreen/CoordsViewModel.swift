@@ -15,13 +15,34 @@ final class CoordsViewModel {
     private(set) var state: State = .idle
     /// Last good fix, kept visible while a refresh is running.
     private(set) var lastCoordinate: Coordinate?
+    /// Compass heading in degrees, `nil` until the first reading or on devices without a compass.
+    private(set) var heading: Double?
+    private(set) var secondaryFormat: CoordinateFormat = .dms
     let mapProviders: [MapProvider]
 
     private let fetchCurrentLocation: FetchCurrentLocationUseCase
+    private let observeHeading: ObserveHeadingUseCase?
 
-    init(fetchCurrentLocation: FetchCurrentLocationUseCase, mapProviders: [MapProvider]) {
+    init(
+        fetchCurrentLocation: FetchCurrentLocationUseCase,
+        observeHeading: ObserveHeadingUseCase? = nil,
+        mapProviders: [MapProvider]
+    ) {
         self.fetchCurrentLocation = fetchCurrentLocation
+        self.observeHeading = observeHeading
         self.mapProviders = mapProviders
+    }
+
+    func cycleFormat() {
+        secondaryFormat = secondaryFormat.next
+    }
+
+    /// Runs until the calling task is cancelled (the view disappears).
+    func trackHeading() async {
+        guard let observeHeading else { return }
+        for await value in observeHeading.execute() {
+            heading = value
+        }
     }
 
     var isLoading: Bool { state == .loading }

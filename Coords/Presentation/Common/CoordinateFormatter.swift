@@ -36,6 +36,38 @@ enum CoordinateFormatter {
         String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
     }
 
+    static func utm(_ coordinate: Coordinate) -> String {
+        guard let utm = UTMConverter.utm(latitude: coordinate.latitude, longitude: coordinate.longitude) else {
+            return "Outside UTM range"
+        }
+        return String(format: "%ld%@ %.0f E %.0f N", utm.zone, String(utm.band), utm.easting.rounded(.down), utm.northing.rounded(.down))
+    }
+
+    static func mgrs(_ coordinate: Coordinate) -> String {
+        UTMConverter.mgrs(latitude: coordinate.latitude, longitude: coordinate.longitude) ?? "Outside MGRS range"
+    }
+
+    static func string(_ coordinate: Coordinate, format: CoordinateFormat) -> String {
+        switch format {
+        case .dms: dms(coordinate)
+        case .utm: utm(coordinate)
+        case .mgrs: mgrs(coordinate)
+        }
+    }
+
+    static func altitude(_ coordinate: Coordinate) -> String? {
+        guard let meters = coordinate.altitude else { return nil }
+        return "\(Int(meters.rounded())) m above sea level"
+    }
+
+    /// "NE 42°"
+    static func heading(_ degrees: Double) -> String {
+        let points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+        let normalized = (degrees.truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360)
+        let index = Int((normalized + 22.5) / 45) % 8
+        return "\(points[index]) \(Int(normalized.rounded()) % 360)°"
+    }
+
     static func accuracy(_ coordinate: Coordinate) -> String? {
         guard let meters = coordinate.horizontalAccuracy else { return nil }
         return "± \(Int(meters.rounded())) m"
