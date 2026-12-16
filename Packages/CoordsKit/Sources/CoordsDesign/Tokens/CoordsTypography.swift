@@ -18,6 +18,10 @@ public enum CoordsTypography {
     public static var statusGlyph: Font { Font.system(size: 32, weight: .semibold) }
     public static var splashGlyph: Font { Font.system(size: 72, weight: .semibold) }
 
+    public static var compactCoordinateValue: Font { Font.system(.title3, design: .monospaced).weight(.semibold) }
+    public static var compactCoordinateDetail: Font { Font.system(.footnote, design: .monospaced) }
+    public static var complicationValue: Font { Font.system(.body, design: .monospaced).weight(.semibold) }
+
     public static let coordinateMinimumScale: CGFloat = 0.6
     public static let detailMinimumScale: CGFloat = 0.7
 }

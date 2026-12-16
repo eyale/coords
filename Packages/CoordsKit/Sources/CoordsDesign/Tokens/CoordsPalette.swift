@@ -16,6 +16,14 @@ public enum CoordsPalette {
         LinearGradient(colors: [brandGradientStart, brand], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
+    public static var nightGradient: LinearGradient {
+        LinearGradient(
+            colors: [Color(lightHex: 0x1F6F86, darkHex: 0x1F6F86), Color(lightHex: 0x0B1A21, darkHex: 0x0B1A21)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+    }
+
     public static let backgroundMesh: [Color] = [
         Color(lightHex: 0xF4F1EC, darkHex: 0x0B1A21),
         Color(lightHex: 0xE3EEF0, darkHex: 0x0F2C3A),

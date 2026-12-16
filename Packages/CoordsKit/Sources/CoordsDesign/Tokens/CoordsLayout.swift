@@ -20,6 +20,7 @@ public enum CoordsMetrics {
     public static let minimumTouchTarget: CGFloat = 44
     public static let badgeIcon: CGFloat = 28
     public static let statusIcon: CGFloat = 88
+    public static let watchStatusIcon: CGFloat = 44
     public static let pulseArea: CGFloat = 190
     public static let maxContentWidth: CGFloat = 560
     public static let formatLabelMinWidth: CGFloat = 44

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Apple Watch app: live coordinates, DMS / UTM / MGRS, altitude, accuracy, compass.
+- Watch complications and Smart Stack widget with the last fix.
+
 ## 2.0.0 (2) — submitted for App Review 2026-12-16
 
 - Rewritten natively in SwiftUI (iOS 17+, iPhone and iPad), replacing the Flutter app.

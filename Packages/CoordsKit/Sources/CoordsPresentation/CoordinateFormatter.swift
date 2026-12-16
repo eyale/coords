@@ -14,12 +14,29 @@ public enum CoordinateFormatter {
         return String(format: "%.6f° %@", abs(value), hemisphere)
     }
 
+    public static func compactLatitude(_ coordinate: Coordinate) -> String {
+        compact(coordinate.latitude, positive: "N", negative: "S")
+    }
+
+    public static func compactLongitude(_ coordinate: Coordinate) -> String {
+        compact(coordinate.longitude, positive: "E", negative: "W")
+    }
+
+    public static func shortPair(_ coordinate: Coordinate) -> String {
+        String(format: "%.4f, %.4f", coordinate.latitude, coordinate.longitude)
+    }
+
     public static func latitude(_ coordinate: Coordinate) -> String {
         decimal(coordinate.latitude, positive: "N", negative: "S")
     }
 
     public static func longitude(_ coordinate: Coordinate) -> String {
         decimal(coordinate.longitude, positive: "E", negative: "W")
+    }
+
+    static func compact(_ value: Double, positive: String, negative: String) -> String {
+        let hemisphere = value >= 0 ? positive : negative
+        return String(format: "%.4f° %@", abs(value), hemisphere)
     }
 
     public static func dms(_ value: Double, positive: String, negative: String) -> String {

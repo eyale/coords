@@ -5,33 +5,21 @@ import Observation
 @MainActor
 @Observable
 public final class CoordsViewModel {
-    public enum State: Equatable, Sendable {
-        case idle
-        case loading
-        case loaded(Coordinate)
-        case denied
-        case failed
-    }
+    public typealias State = CoordinateTracker.State
 
     public static let defaultCopyConfirmationDuration: Duration = .seconds(1.5)
 
-    public private(set) var state: State = .idle
-    public private(set) var lastCoordinate: Coordinate?
-    public private(set) var headingBadge: HeadingBadgeModel?
     public private(set) var secondaryFormat: CoordinateFormat = .dms
     public private(set) var isCopyConfirmed = false
     public private(set) var refreshRequestCount = 0
     public var isMapPickerPresented = false
 
-    private let fetchCurrentLocation: any FetchCurrentLocationUseCase
-    private let observeHeading: (any ObserveHeadingUseCase)?
+    private let tracker: CoordinateTracker
     private let mapProviders: [any MapProvider]
     private let clipboard: any ClipboardWriting
     private let urlOpener: any ExternalURLOpening
     private let clock: any Clock<Duration>
     private let copyConfirmationDuration: Duration
-    private var headingUnwrapper = HeadingUnwrapper()
-    private var locateTask: Task<Void, Never>?
     private var copyConfirmationResetTask: Task<Void, Never>?
 
     public init(
@@ -43,8 +31,7 @@ public final class CoordsViewModel {
         clock: any Clock<Duration> = ContinuousClock(),
         copyConfirmationDuration: Duration = CoordsViewModel.defaultCopyConfirmationDuration
     ) {
-        self.fetchCurrentLocation = fetchCurrentLocation
-        self.observeHeading = observeHeading
+        tracker = CoordinateTracker(fetchCurrentLocation: fetchCurrentLocation, observeHeading: observeHeading)
         self.mapProviders = mapProviders
         self.clipboard = clipboard
         self.urlOpener = urlOpener
@@ -52,7 +39,10 @@ public final class CoordsViewModel {
         self.copyConfirmationDuration = copyConfirmationDuration
     }
 
-    public var isLoading: Bool { state == .loading }
+    public var state: State { tracker.state }
+    public var lastCoordinate: Coordinate? { tracker.lastCoordinate }
+    public var headingBadge: HeadingBadgeModel? { tracker.headingBadge }
+    public var isLoading: Bool { tracker.isLoading }
 
     public var mapOptions: [MapOption] {
         mapProviders.map { MapOption(id: $0.id, name: $0.name) }
@@ -76,43 +66,24 @@ public final class CoordsViewModel {
     }
 
     public func onAppear() async {
-        guard state == .idle else { return }
-        await locate()
+        await tracker.onAppear()
     }
 
     public func trackHeading() async {
-        guard let observeHeading else { return }
-        for await degrees in observeHeading.execute() {
-            headingBadge = HeadingBadgeModel(
-                text: CoordinateFormatter.heading(degrees),
-                northArrowRotationDegrees: -headingUnwrapper.continuousHeading(for: degrees)
-            )
-        }
+        await tracker.trackHeading()
     }
 
     public func locate() async {
-        state = .loading
-        do {
-            let coordinate = try await fetchCurrentLocation.execute()
-            lastCoordinate = coordinate
-            state = .loaded(coordinate)
-        } catch LocationError.permissionDenied {
-            state = .denied
-        } catch LocationError.cancelled {
-            return
-        } catch {
-            state = .failed
-        }
+        await tracker.locate()
     }
 
     public func refresh() {
         refreshRequestCount += 1
-        startLocating()
+        tracker.startLocating()
     }
 
     public func sceneDidBecomeActive() {
-        guard state == .denied || state == .failed else { return }
-        startLocating()
+        tracker.retryIfInterrupted()
     }
 
     public func performStatusAction() {
@@ -120,7 +91,7 @@ public final class CoordsViewModel {
         case .denied:
             urlOpener.openAppSettings()
         case .failed:
-            startLocating()
+            tracker.startLocating()
         case .idle, .loading, .loaded:
             return
         }
@@ -150,13 +121,6 @@ public final class CoordsViewModel {
         scheduleCopyConfirmationReset()
     }
 
-    private func startLocating() {
-        locateTask?.cancel()
-        locateTask = Task { [weak self] in
-            await self?.locate()
-        }
-    }
-
     private func scheduleCopyConfirmationReset() {
         copyConfirmationResetTask?.cancel()
         copyConfirmationResetTask = Task { [weak self, clock, copyConfirmationDuration] in
@@ -171,13 +135,8 @@ public final class CoordsViewModel {
 
     private func makeCardModel(for coordinate: Coordinate) -> CoordinateCardModel {
         CoordinateCardModel(
-            latitudeText: CoordinateFormatter.latitude(coordinate),
-            longitudeText: CoordinateFormatter.longitude(coordinate),
-            secondaryFormatName: secondaryFormat.rawValue,
-            secondaryValueText: CoordinateFormatter.string(coordinate, format: secondaryFormat),
-            accuracyText: CoordinateFormatter.accuracy(coordinate),
-            altitudeText: CoordinateFormatter.altitude(coordinate),
-            updatedAt: coordinate.timestamp,
+            coordinate: coordinate,
+            secondaryFormat: secondaryFormat,
             isRefreshing: isLoading,
             isCopyConfirmed: isCopyConfirmed
         )

@@ -8,6 +8,8 @@ Coords (app target)                  composition root + dumb SwiftUI views
   App/Adapters     SystemClipboard, SystemURLOpener (UIKit behind Presentation ports)
   Features/Coords  CoordsView + Components (card, actions, compass, locating)
   Resources/       Info.plist, Assets.xcassets (AppIcon, AccentColor, LaunchBackground)
+Watch/CoordsWatch (watchOS 10 app)  WatchDIContainer, WatchCoordsView, WidgetLastCoordinatePublisher
+Watch/CoordsWatchWidgets             WidgetKit complications: LastLocationWidget reads the App Group store
         │
         ▼
 Packages/CoordsKit                    local Swift package, `swift test` on the Mac
@@ -39,6 +41,12 @@ Packages/CoordsKit                    local Swift package, `swift test` on the M
 4. The view model maps the result to `State`, keeps the last fix during refresh, and exposes `content: CoordsScreenContent` (`blank`, `locating`, `coordinates(card)`, `status(message)`).
 5. `trackHeading()` reads the heading stream for as long as the view's task lives and unwraps angles so the arrow turns the short way.
 6. When the scene becomes active in `denied` or `failed`, the view model retries (user may have fixed Settings).
+
+## Watch and widget
+
+- The watch app runs CoreLocation itself (`CoordsData` builds for iOS and watchOS) and shares `CoordinateTracker` with the phone: one state machine for locating, retry and heading, composed by `CoordsViewModel` and `WatchCoordsViewModel`.
+- Each new fix goes through `LastCoordinatePublishing`: the watch adapter saves it with `SharedLastCoordinateStore` (App Group `group.com.dev.honcharov.coords`) and reloads widget timelines.
+- The widget never asks for location; it shows the last saved fix (`CoordinateComplicationModel`) in rectangular, circular, inline and corner families.
 
 ## Concurrency
 

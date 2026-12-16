@@ -8,7 +8,9 @@ import AppKit
 
 extension Color {
     init(lightHex: UInt32, darkHex: UInt32) {
-        #if canImport(UIKit)
+        #if os(watchOS)
+        self.init(uiColor: UIColor(hex: darkHex))
+        #elseif canImport(UIKit)
         self.init(uiColor: UIColor { traits in
             UIColor(hex: traits.userInterfaceStyle == .dark ? darkHex : lightHex)
         })

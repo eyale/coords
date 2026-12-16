@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Runs `swift test` in every local package (on the Mac, no simulator needed), then lints.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 for pkg in Packages/*/; do

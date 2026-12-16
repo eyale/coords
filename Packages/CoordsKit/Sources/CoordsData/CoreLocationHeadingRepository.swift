@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(watchOS)
 import CoordsDomain
 import CoreLocation
 import Foundation

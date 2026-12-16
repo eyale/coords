@@ -1,6 +1,7 @@
 included:
   - Coords
   - Packages
+  - Watch
 excluded:
   - Packages/*/.build
 disabled_rules:

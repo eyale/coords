@@ -1,3 +1,4 @@
+import CoordsDomain
 import Foundation
 
 public struct CoordinateCardModel: Equatable, Sendable {
@@ -17,5 +18,17 @@ public struct CoordinateCardModel: Equatable, Sendable {
 
     public var copyAccessibilityLabel: String {
         isCopyConfirmed ? "Copied" : "Copy coordinates"
+    }
+
+    public init(coordinate: Coordinate, secondaryFormat: CoordinateFormat, isRefreshing: Bool, isCopyConfirmed: Bool) {
+        latitudeText = CoordinateFormatter.latitude(coordinate)
+        longitudeText = CoordinateFormatter.longitude(coordinate)
+        secondaryFormatName = secondaryFormat.rawValue
+        secondaryValueText = CoordinateFormatter.string(coordinate, format: secondaryFormat)
+        accuracyText = CoordinateFormatter.accuracy(coordinate)
+        altitudeText = CoordinateFormatter.altitude(coordinate)
+        updatedAt = coordinate.timestamp
+        self.isRefreshing = isRefreshing
+        self.isCopyConfirmed = isCopyConfirmed
     }
 }

@@ -17,4 +17,11 @@ public struct StatusMessage: Equatable, Sendable {
         message: "Check that Location Services are on, then try again. Moving closer to a window helps.",
         actionTitle: "Try again"
     )
+
+    static let watchLocationDenied = StatusMessage(
+        systemImage: "location.slash",
+        title: "Location is off",
+        message: "Allow Coords in Settings › Privacy & Security › Location Services on your watch.",
+        actionTitle: "Try again"
+    )
 }
