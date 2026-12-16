@@ -11,3 +11,4 @@
 - Locating gives up after 15 seconds and shows "Try again"; returning to the app retries automatically after a failure or denied access.
 - `CoordsDesign` package: design tokens and reusable components; views are dumb and driven by display models.
 - Concurrency hardening: one permission prompt for all callers, cancellation only completes its own request, heading stream id guard.
+- New app icon: airy pale background, brand-gradient arrow with soft shadow, faint radar rings (source in tools/icon).

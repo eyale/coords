@@ -14,3 +14,4 @@ Coords.xcodeproj/
 Packages/*/.build/
 Packages/*/.swiftpm/
 Config/Local.xcconfig
+tools/icon/AppIcon-rgba.png
