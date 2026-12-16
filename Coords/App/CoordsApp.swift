@@ -6,7 +6,9 @@ struct CoordsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            container.makeCoordsScreen()
+            SplashContainer {
+                container.makeCoordsScreen()
+            }
         }
     }
 }

@@ -34,7 +34,8 @@ Coords/
   Presentation/   SwiftUI views + @Observable view models
     CoordsScreen/   CoordsView, CoordsViewModel, Components/
     Common/         CoordinateFormatter
-  DesignSystem/   Theme tokens, button styles
+    Splash/         SplashContainer (animated launch, glyph-mask reveal)
+  DesignSystem/   Theme tokens, gradient + shadow button styles, AnimatedBackground (MeshGradient on iOS 18+)
   Resources/      Info.plist, Assets.xcassets (colors with light and dark variants)
 ```
 

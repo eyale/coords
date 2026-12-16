@@ -6,6 +6,8 @@ struct CoordsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @State private var isChoosingMap = false
+    @State private var refreshTaps = 0
+    @State private var hasAppeared = false
 
     init(viewModel: CoordsViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -23,7 +25,7 @@ struct CoordsView: View {
         .padding(.bottom, Theme.Spacing.s)
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
-        .background(Theme.Colors.surface.ignoresSafeArea())
+        .background { AnimatedBackground() }
         .task { await viewModel.onAppear() }
         .onChange(of: scenePhase) { _, phase in
             // Coming back from Settings after granting access.
@@ -84,8 +86,17 @@ struct CoordsView: View {
     private func loaded(_ coordinate: Coordinate) -> some View {
         VStack(spacing: Theme.Spacing.m) {
             CoordinateCard(coordinate: coordinate, isRefreshing: viewModel.isLoading)
+                .offset(y: hasAppeared ? 0 : 24)
+                .opacity(hasAppeared ? 1 : 0)
             Spacer(minLength: 0)
             actions(coordinate)
+                .offset(y: hasAppeared ? 0 : 40)
+                .opacity(hasAppeared ? 1 : 0)
+                .animation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.15), value: hasAppeared)
+        }
+        .onAppear {
+            // Card first, then the buttons follow.
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.8).delay(0.05)) { hasAppeared = true }
         }
     }
 
@@ -112,10 +123,17 @@ struct CoordsView: View {
                 .buttonStyle(.coordsSecondary)
 
                 Button {
+                    refreshTaps += 1
                     Task { await viewModel.locate() }
                 } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
+                    Label {
+                        Text("Refresh")
+                    } icon: {
+                        Image(systemName: "arrow.clockwise")
+                            .symbolEffect(.bounce, value: refreshTaps)
+                    }
                 }
+                .sensoryFeedback(.impact(weight: .light), trigger: refreshTaps)
                 .buttonStyle(.coordsSecondary)
                 .disabled(viewModel.isLoading)
             }

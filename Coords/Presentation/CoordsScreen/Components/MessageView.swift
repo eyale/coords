@@ -7,6 +7,7 @@ struct MessageView: View {
     let message: String
     let actionTitle: String
     let action: () -> Void
+    @State private var appeared = false
 
     var body: some View {
         VStack(spacing: Theme.Spacing.l) {
@@ -16,6 +17,8 @@ struct MessageView: View {
                 .foregroundStyle(Theme.Colors.coral)
                 .frame(width: 88, height: 88)
                 .background(Theme.Colors.coral.opacity(0.12), in: Circle())
+                .symbolEffect(.bounce, value: appeared)
+                .onAppear { appeared = true }
             VStack(spacing: Theme.Spacing.s) {
                 Text(title)
                     .font(.title2.bold())

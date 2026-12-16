@@ -31,8 +31,20 @@ struct CoordinateCard: View {
         }
         .padding(Theme.Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.Colors.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
-        .shadow(color: .black.opacity(0.06), radius: 16, y: 6)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
+            shape
+                .fill(.ultraThinMaterial)
+                .overlay { shape.fill(Theme.Colors.card.opacity(0.55)) }
+                .overlay {
+                    // Light catches the top edge; fades out towards the bottom.
+                    shape.strokeBorder(
+                        LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1
+                    )
+                }
+        }
+        .shadow(color: Theme.Colors.brand.opacity(0.08), radius: 20, y: 10)
         .opacity(isRefreshing ? 0.6 : 1)
         .animation(.smooth, value: isRefreshing)
         .accessibilityElement(children: .combine)
@@ -49,6 +61,7 @@ struct CoordinateCard: View {
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .contentTransition(.numericText())
+                .animation(.snappy, value: text)
                 .textSelection(.enabled)
         }
     }
