@@ -28,7 +28,11 @@ struct PrimaryButtonStyle: ButtonStyle {
                             .strokeBorder(.white.opacity(0.18), lineWidth: 1)
                     }
             }
-            .shadow(color: Theme.Colors.brand.opacity(configuration.isPressed ? 0.08 : 0.16), radius: configuration.isPressed ? 3 : 8, y: configuration.isPressed ? 1 : 4)
+            .shadow(
+                color: Theme.Colors.brand.opacity(configuration.isPressed ? 0.08 : 0.16),
+                radius: configuration.isPressed ? 3 : 8,
+                y: configuration.isPressed ? 1 : 4
+            )
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.5)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
@@ -51,7 +55,11 @@ struct SecondaryButtonStyle: ButtonStyle {
                             .fill(Theme.Colors.brand.opacity(0.06))
                     }
             }
-            .shadow(color: .black.opacity(configuration.isPressed ? 0.03 : 0.06), radius: configuration.isPressed ? 2 : 6, y: configuration.isPressed ? 1 : 3)
+            .shadow(
+                color: .black.opacity(configuration.isPressed ? 0.03 : 0.06),
+                radius: configuration.isPressed ? 2 : 6,
+                y: configuration.isPressed ? 1 : 3
+            )
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(isEnabled ? 1 : 0.5)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
