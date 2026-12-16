@@ -1,5 +1,5 @@
 import CoordsDomain
-import CoordsPresentation
+@testable import CoordsPresentation
 import Foundation
 import Testing
 

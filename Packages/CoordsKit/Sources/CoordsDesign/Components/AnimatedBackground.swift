@@ -8,7 +8,7 @@ public struct AnimatedBackground: View {
     public var body: some View {
         TimelineView(.animation(minimumInterval: CoordsMotion.backgroundFrameInterval, paused: reduceMotion)) { context in
             let elapsed = context.date.timeIntervalSinceReferenceDate
-            if #available(iOS 18.0, macOS 15.0, *) {
+            if #available(iOS 18.0, macOS 15.0, watchOS 11.0, *) {
                 DriftingMeshGradient(elapsed: elapsed)
             } else {
                 DriftingBlobs(elapsed: elapsed)
@@ -19,7 +19,7 @@ public struct AnimatedBackground: View {
     }
 }
 
-@available(iOS 18.0, macOS 15.0, *)
+@available(iOS 18.0, macOS 15.0, watchOS 11.0, *)
 private struct DriftingMeshGradient: View {
     let elapsed: TimeInterval
 
