@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0 (5)
 
 - iPhone and iPad Home Screen widgets: small, medium and large, at full 6-decimal precision with accuracy and time of the fix.
 - Apple Watch complications: rectangular shows 6 decimals with accuracy and time, inline 5, circular 4.
