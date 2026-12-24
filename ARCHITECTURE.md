@@ -8,6 +8,10 @@ Coords (app target)                  composition root + dumb SwiftUI views
   App/Adapters     SystemClipboard, SystemURLOpener (UIKit behind Presentation ports)
   Features/Coords  CoordsView + Components (card, actions, compass, locating)
   Resources/       Info.plist, Assets.xcassets (AppIcon, AccentColor, LaunchBackground)
+CoordsWidgets (iOS app extension)    Home Screen widget (small, medium, large) + Live Activity views
+Shared/Adapters                      WidgetLastCoordinatePublisher (both apps)
+Shared/LiveActivity                  ActivityAttributes + Stop intent (iOS app and CoordsWidgets)
+Shared/Privacy                       PrivacyInfo.xcprivacy (every target)
 Watch/CoordsWatch (watchOS 10 app)  WatchDIContainer, WatchCoordsView, WidgetLastCoordinatePublisher
 Watch/CoordsWatchWidgets             WidgetKit complications: LastLocationWidget reads the App Group store
         │
@@ -42,11 +46,21 @@ Packages/CoordsKit                    local Swift package, `swift test` on the M
 5. `trackHeading()` reads the heading stream for as long as the view's task lives and unwraps angles so the arrow turns the short way.
 6. When the scene becomes active in `denied` or `failed`, the view model retries (user may have fixed Settings).
 
-## Watch and widget
+## Watch and widgets
 
 - The watch app runs CoreLocation itself (`CoordsData` builds for iOS and watchOS) and shares `CoordinateTracker` with the phone: one state machine for locating, retry and heading, composed by `CoordsViewModel` and `WatchCoordsViewModel`.
-- Each new fix goes through `LastCoordinatePublishing`: the watch adapter saves it with `SharedLastCoordinateStore` (App Group `group.com.dev.honcharov.coords`) and reloads widget timelines.
-- The widget never asks for location; it shows the last saved fix (`CoordinateComplicationModel`) in rectangular, circular, inline and corner families.
+- Each new fix goes through `LastCoordinatePublishing`: the adapter saves it to the App Group `group.com.dev.honcharov.coords` and reloads widget timelines. iPhone and Watch have separate stores.
+- `QualityGuardedCoordinateStore` applies `CoordinateQualityPolicy`: a rougher fix never replaces a sharper one that is under 5 minutes old and from the same place.
+- Timelines use `.never`; there is no refresh timer. The iPhone widget declares `NSWidgetWantsLocation`, so iOS also reloads it after a significant location change. `RefreshStoredCoordinateUseCase` then takes one fix, only if the stored one is older than 5 minutes.
+- The watch widget never asks for location.
+- Widgets show the date and time of the fix, not a relative age, so an old fix can't look recent.
+
+## Live updates
+
+- `LiveUpdatesSession` (Presentation) owns the mode: off by default, ends after 1 hour, on Stop, or when permission is lost. Both view models expose it as `isLiveUpdatesOn`.
+- `CoreLocationLiveRepository` runs background location with While Using permission. It takes every fix until accuracy is 10 m or better, then only after 10 m of movement.
+- On iPhone `LiveActivityPresenter` shows each fix in a Live Activity; its Stop button runs `StopLiveUpdatesIntent` in the app process.
+- Widget reloads are spaced 5 minutes apart during a live session to protect the system's refresh budget; the last fix is published on stop.
 
 ## Concurrency
 

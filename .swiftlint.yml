@@ -2,6 +2,8 @@ included:
   - Coords
   - Packages
   - Watch
+  - Shared
+  - CoordsWidgets
 excluded:
   - Packages/*/.build
 disabled_rules:

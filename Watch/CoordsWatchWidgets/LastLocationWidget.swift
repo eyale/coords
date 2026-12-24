@@ -9,7 +9,7 @@ struct LastLocationWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: LastLocationProvider()) { entry in
-            LastLocationWidgetView(entry: entry)
+            LastLocationWidgetView(model: entry.model)
                 .containerBackground(CoordsPalette.nightGradient, for: .widget)
         }
         .configurationDisplayName("Last location")

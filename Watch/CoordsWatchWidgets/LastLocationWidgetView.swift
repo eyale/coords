@@ -1,36 +1,52 @@
 import CoordsDesign
+import CoordsPresentation
 import SwiftUI
 import WidgetKit
 
 struct LastLocationWidgetView: View {
-    let entry: LastLocationEntry
+    let model: CoordinateComplicationModel?
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
         switch family {
         case .accessoryRectangular:
-            rectangular
+            RectangularLocationView(model: model)
         case .accessoryInline:
-            Text(entry.model?.compactText ?? "Open Coords")
+            Text(model?.pairText ?? "Open Coords")
         case .accessoryCorner:
             Image(systemName: "location.fill")
-                .widgetLabel(entry.model?.compactText ?? "Coords")
+                .widgetLabel(model?.pairText ?? "Coords")
         default:
-            circular
+            CircularLocationView(model: model)
         }
     }
+}
 
-    private var rectangular: some View {
-        VStack(alignment: .leading, spacing: CoordsSpacing.xxSmall) {
-            Label("Coords", systemImage: "location.fill")
-                .font(CoordsTypography.caption)
+private struct RectangularLocationView: View {
+    let model: CoordinateComplicationModel?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let model {
+                HStack(spacing: CoordsSpacing.xxSmall) {
+                    Image(systemName: "location.fill")
+                    if let accuracyText = model.accuracyText {
+                        Text(accuracyText)
+                    }
+                    Text(model.fixTimeText)
+                }
+                .font(CoordsTypography.widgetFootnote)
                 .foregroundStyle(CoordsPalette.accent)
-            if let model = entry.model {
+                .widgetAccentable()
                 Text(model.latitudeText)
                     .font(CoordsTypography.complicationValue)
                 Text(model.longitudeText)
                     .font(CoordsTypography.complicationValue)
             } else {
+                Label("Coords", systemImage: "location.fill")
+                    .font(CoordsTypography.widgetFootnote)
+                    .foregroundStyle(CoordsPalette.accent)
+                    .widgetAccentable()
                 Text("Open Coords to get a fix")
                     .font(CoordsTypography.caption)
             }
@@ -38,16 +54,32 @@ struct LastLocationWidgetView: View {
         .minimumScaleFactor(CoordsTypography.coordinateMinimumScale)
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .widgetAccentable()
     }
+}
 
-    private var circular: some View {
+private struct CircularLocationView: View {
+    let model: CoordinateComplicationModel?
+
+    var body: some View {
         ZStack {
             AccessoryWidgetBackground()
-            Image(systemName: "location.fill")
-                .font(CoordsTypography.badgeGlyph)
+            if let model {
+                VStack(spacing: 0) {
+                    Text(model.shortLatitudeText)
+                    Text(model.shortLongitudeText)
+                }
+                .font(CoordsTypography.complicationCircularValue)
+                .minimumScaleFactor(CoordsTypography.coordinateMinimumScale)
+                .lineLimit(1)
+                .padding(.horizontal, CoordsSpacing.xxSmall)
                 .widgetAccentable()
+            } else {
+                Image(systemName: "location.fill")
+                    .font(CoordsTypography.badgeGlyph)
+                    .widgetAccentable()
+            }
         }
-        .accessibilityLabel(entry.model?.compactText ?? "Coords")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(model?.pairText ?? "Coords")
     }
 }

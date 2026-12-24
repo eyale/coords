@@ -56,6 +56,57 @@ final class URLOpenerSpy: ExternalURLOpening {
     }
 }
 
+@MainActor
+final class LastCoordinatePublisherSpy: LastCoordinatePublishing {
+    private(set) var publishedCoordinates: [Coordinate] = []
+
+    func publish(_ coordinate: Coordinate) {
+        publishedCoordinates.append(coordinate)
+    }
+}
+
+@MainActor
+final class FakeObserveLiveLocation: ObserveLiveLocationUseCase {
+    private var continuation: AsyncThrowingStream<Coordinate, any Error>.Continuation?
+    private(set) var isTerminated = false
+
+    func execute() -> AsyncThrowingStream<Coordinate, any Error> {
+        let (stream, continuation) = AsyncThrowingStream<Coordinate, any Error>.makeStream()
+        continuation.onTermination = { [weak self] _ in
+            Task { @MainActor [weak self] in self?.isTerminated = true }
+        }
+        self.continuation = continuation
+        return stream
+    }
+
+    func send(_ coordinate: Coordinate) {
+        continuation?.yield(coordinate)
+    }
+
+    func fail(_ error: any Error) {
+        continuation?.finish(throwing: error)
+    }
+}
+
+@MainActor
+final class LiveCoordinatePresenterSpy: LiveCoordinatePresenting {
+    private(set) var begunCoordinates: [Coordinate] = []
+    private(set) var updatedCoordinates: [Coordinate] = []
+    private(set) var endCount = 0
+
+    func begin(with coordinate: Coordinate, endsAt: Date) {
+        begunCoordinates.append(coordinate)
+    }
+
+    func update(_ coordinate: Coordinate) {
+        updatedCoordinates.append(coordinate)
+    }
+
+    func end() {
+        endCount += 1
+    }
+}
+
 struct ImmediateClock: Clock {
     var now: ContinuousClock.Instant { ContinuousClock.now }
     var minimumResolution: Duration { .zero }

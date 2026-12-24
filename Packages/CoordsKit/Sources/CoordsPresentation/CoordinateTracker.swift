@@ -20,17 +20,23 @@ public final class CoordinateTracker {
     private let fetchCurrentLocation: any FetchCurrentLocationUseCase
     private let observeHeading: (any ObserveHeadingUseCase)?
     private let lastCoordinatePublisher: (any LastCoordinatePublishing)?
+    private let policy: CoordinateQualityPolicy
+    private let now: @MainActor () -> Date
     private var headingUnwrapper = HeadingUnwrapper()
     private var locateTask: Task<Void, Never>?
 
     public init(
         fetchCurrentLocation: any FetchCurrentLocationUseCase,
         observeHeading: (any ObserveHeadingUseCase)? = nil,
-        lastCoordinatePublisher: (any LastCoordinatePublishing)? = nil
+        lastCoordinatePublisher: (any LastCoordinatePublishing)? = nil,
+        policy: CoordinateQualityPolicy = CoordinateQualityPolicy(),
+        now: @escaping @MainActor () -> Date = { Date() }
     ) {
         self.fetchCurrentLocation = fetchCurrentLocation
         self.observeHeading = observeHeading
         self.lastCoordinatePublisher = lastCoordinatePublisher
+        self.policy = policy
+        self.now = now
     }
 
     public var isLoading: Bool { state == .loading }
@@ -64,9 +70,24 @@ public final class CoordinateTracker {
         }
     }
 
-    public func retryIfInterrupted() {
-        guard isInterrupted else { return }
+    public func refreshIfNeeded() {
+        guard isInterrupted || isShowingStaleCoordinate else { return }
         startLocating()
+    }
+
+    func receiveLive(_ coordinate: Coordinate) {
+        lastCoordinate = coordinate
+        guard !isLoading else { return }
+        state = .loaded(coordinate)
+    }
+
+    func markDenied() {
+        state = .denied
+    }
+
+    private var isShowingStaleCoordinate: Bool {
+        guard case .loaded(let coordinate) = state else { return false }
+        return !policy.isFresh(coordinate, at: now())
     }
 
     public func trackHeading() async {

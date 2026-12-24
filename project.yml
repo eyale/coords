@@ -15,8 +15,8 @@ settings:
     DEAD_CODE_STRIPPING: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-    MARKETING_VERSION: "2.0.0"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "2.1.0"
+    CURRENT_PROJECT_VERSION: "5"
 packages:
   CoordsKit:
     path: Packages/CoordsKit
@@ -29,6 +29,7 @@ targets:
       Release: Config/Base.xcconfig
     sources:
       - path: Coords
+      - path: Shared
     dependencies:
       - package: CoordsKit
         product: CoordsDomain
@@ -39,6 +40,12 @@ targets:
       - package: CoordsKit
         product: CoordsDesign
       - target: CoordsWatch
+      - target: CoordsWidgets
+    entitlements:
+      path: Coords/Resources/Coords.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.dev.honcharov.coords
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dev.honcharov.coords
@@ -52,10 +59,50 @@ targets:
         script: |
           export PATH="/opt/homebrew/bin:$PATH"
           if which swiftlint > /dev/null; then
-            swiftlint lint --config "${SRCROOT}/.swiftlint.yml" "${SRCROOT}/Coords" "${SRCROOT}/Packages" "${SRCROOT}/Watch"
+            swiftlint lint --config "${SRCROOT}/.swiftlint.yml" "${SRCROOT}/Coords" "${SRCROOT}/Packages" "${SRCROOT}/Watch" "${SRCROOT}/Shared" "${SRCROOT}/CoordsWidgets"
           else
             echo "warning: SwiftLint not installed"
           fi
+  CoordsWidgets:
+    type: app-extension
+    platform: iOS
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    sources:
+      - path: CoordsWidgets
+      - path: Shared/LiveActivity
+      - path: Shared/Privacy
+    dependencies:
+      - package: CoordsKit
+        product: CoordsDomain
+      - package: CoordsKit
+        product: CoordsData
+      - package: CoordsKit
+        product: CoordsPresentation
+      - package: CoordsKit
+        product: CoordsDesign
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: CoordsWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Coords
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSWidgetWantsLocation: true
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: CoordsWidgets/CoordsWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.dev.honcharov.coords
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dev.honcharov.coords.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_PREVIEWS: YES
   CoordsWatch:
     type: application
     platform: watchOS
@@ -64,6 +111,8 @@ targets:
       Release: Config/Base.xcconfig
     sources:
       - path: Watch/CoordsWatch
+      - path: Shared/Adapters
+      - path: Shared/Privacy
     dependencies:
       - package: CoordsKit
         product: CoordsDomain
@@ -82,7 +131,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.dev.honcharov.coords
-        NSLocationWhenInUseUsageDescription: Coords shows your current coordinates. Your location never leaves your watch.
+        NSLocationWhenInUseUsageDescription: Coords shows your current coordinates in the app and on your watch face. Coords does not collect your location.
+        UIBackgroundModes:
+          - location
         ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: Watch/CoordsWatch/Resources/CoordsWatch.entitlements
@@ -101,6 +152,7 @@ targets:
       Release: Config/Base.xcconfig
     sources:
       - path: Watch/CoordsWatchWidgets
+      - path: Shared/Privacy
     dependencies:
       - package: CoordsKit
         product: CoordsDomain

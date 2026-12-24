@@ -70,8 +70,8 @@ Anton reviews on the [design canvas](https://claude.ai/artifact/69MmWn39RgbzcgJb
 
 ## Phase 5: Widget and Apple Watch
 
-| Task | Model |
-|---|---|
-| Share `CoordsKit` with the widget and watch targets | Opus |
-| Home and Lock Screen widget (WidgetKit) | Sonnet |
-| Watch app with complication | Opus to plan, Sonnet to build |
+| Task | Model | Status |
+|---|---|---|
+| Share `CoordsKit` with the widget and watch targets | Opus | Done |
+| Home Screen widgets, optional live mode with a Live Activity | Sonnet | Built, needs a device test |
+| Watch app with complication | Opus to plan, Sonnet to build | Done |

@@ -92,31 +92,4 @@ extension CoreLocationRepository: CLLocationManagerDelegate {
         }
     }
 }
-
-private extension CLAuthorizationStatus {
-    var allowsLocationUpdates: Bool {
-        self == .authorizedWhenInUse || self == .authorizedAlways
-    }
-}
-
-private extension Coordinate {
-    init(location: CLLocation) {
-        let hasHorizontalAccuracy = location.horizontalAccuracy >= 0
-        let hasAltitude = location.verticalAccuracy > 0
-        self.init(
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude,
-            horizontalAccuracyMeters: hasHorizontalAccuracy ? location.horizontalAccuracy : nil,
-            timestamp: location.timestamp,
-            altitudeMeters: hasAltitude ? location.altitude : nil
-        )
-    }
-}
-
-private extension LocationError {
-    init(coreLocationError: any Error) {
-        let isDenied = (coreLocationError as? CLError)?.code == .denied
-        self = isDenied ? .permissionDenied : .unavailable
-    }
-}
 #endif
