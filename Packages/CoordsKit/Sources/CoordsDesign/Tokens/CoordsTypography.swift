@@ -22,6 +22,15 @@ public enum CoordsTypography {
     public static var compactCoordinateDetail: Font { Font.system(.footnote, design: .monospaced) }
     public static var complicationValue: Font { Font.system(.body, design: .monospaced).weight(.semibold) }
 
+    public static var complicationCircularValue: Font { Font.system(.caption2, design: .monospaced).weight(.semibold) }
+
+    public static var widgetTitle: Font { Font.caption.weight(.semibold) }
+    public static var widgetFootnote: Font { Font.caption2 }
+    public static var widgetSmallValue: Font { Font.system(.body, design: .monospaced).weight(.semibold) }
+    public static var widgetMediumValue: Font { Font.system(.title2, design: .monospaced).weight(.semibold) }
+    public static var widgetLargeValue: Font { Font.system(.title, design: .monospaced).weight(.semibold) }
+    public static var liveCompactValue: Font { Font.caption2.monospacedDigit().weight(.semibold) }
+
     public static let coordinateMinimumScale: CGFloat = 0.6
     public static let detailMinimumScale: CGFloat = 0.7
 }

@@ -4,7 +4,9 @@ import SwiftUI
 
 struct WatchCoordinateList: View {
     let card: CoordinateCardModel
+    let liveUpdates: LiveUpdatesModel?
     let isRefreshDisabled: Bool
+    @Binding var isLiveUpdatesOn: Bool
     let onCycleFormat: @MainActor () -> Void
     let onRefresh: @MainActor () -> Void
 
@@ -34,6 +36,9 @@ struct WatchCoordinateList: View {
                 }
                 .tint(CoordsPalette.brand)
                 .disabled(isRefreshDisabled)
+                if let liveUpdates {
+                    LiveUpdatesToggle(endsAt: liveUpdates.endsAt, isOn: $isLiveUpdatesOn)
+                }
             }
             .entranceTransition()
         }

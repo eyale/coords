@@ -14,16 +14,12 @@ public enum CoordinateFormatter {
         return String(format: "%.6f° %@", abs(value), hemisphere)
     }
 
-    public static func compactLatitude(_ coordinate: Coordinate) -> String {
-        compact(coordinate.latitude, positive: "N", negative: "S")
+    public static func compactPair(_ coordinate: Coordinate) -> String {
+        String(format: "%.5f, %.5f", coordinate.latitude, coordinate.longitude)
     }
 
-    public static func compactLongitude(_ coordinate: Coordinate) -> String {
-        compact(coordinate.longitude, positive: "E", negative: "W")
-    }
-
-    public static func shortPair(_ coordinate: Coordinate) -> String {
-        String(format: "%.4f, %.4f", coordinate.latitude, coordinate.longitude)
+    public static func short(_ value: Double) -> String {
+        String(format: "%.4f", value)
     }
 
     public static func latitude(_ coordinate: Coordinate) -> String {
@@ -32,11 +28,6 @@ public enum CoordinateFormatter {
 
     public static func longitude(_ coordinate: Coordinate) -> String {
         decimal(coordinate.longitude, positive: "E", negative: "W")
-    }
-
-    static func compact(_ value: Double, positive: String, negative: String) -> String {
-        let hemisphere = value >= 0 ? positive : negative
-        return String(format: "%.4f° %@", abs(value), hemisphere)
     }
 
     public static func dms(_ value: Double, positive: String, negative: String) -> String {
@@ -105,6 +96,16 @@ public enum CoordinateFormatter {
     public static func accuracy(_ coordinate: Coordinate) -> String? {
         guard let meters = coordinate.horizontalAccuracyMeters else { return nil }
         return "± \(Int(meters.rounded())) m"
+    }
+
+    public static func fixTime(
+        _ date: Date,
+        locale: Locale = .autoupdatingCurrent,
+        timeZone: TimeZone = .autoupdatingCurrent
+    ) -> String {
+        var style = Date.FormatStyle(locale: locale, timeZone: timeZone)
+        style = style.day().month(.abbreviated).hour().minute()
+        return date.formatted(style)
     }
 
     static func normalizedDegrees(_ degrees: Double) -> Double {

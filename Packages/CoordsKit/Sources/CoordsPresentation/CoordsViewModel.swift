@@ -15,6 +15,7 @@ public final class CoordsViewModel {
     public var isMapPickerPresented = false
 
     private let tracker: CoordinateTracker
+    private let liveSession: LiveUpdatesSession?
     private let mapProviders: [any MapProvider]
     private let clipboard: any ClipboardWriting
     private let urlOpener: any ExternalURLOpening
@@ -25,13 +26,20 @@ public final class CoordsViewModel {
     public init(
         fetchCurrentLocation: any FetchCurrentLocationUseCase,
         observeHeading: (any ObserveHeadingUseCase)? = nil,
+        lastCoordinatePublisher: (any LastCoordinatePublishing)? = nil,
+        liveSession: LiveUpdatesSession? = nil,
         mapProviders: [any MapProvider],
         clipboard: any ClipboardWriting,
         urlOpener: any ExternalURLOpening,
         clock: any Clock<Duration> = ContinuousClock(),
         copyConfirmationDuration: Duration = CoordsViewModel.defaultCopyConfirmationDuration
     ) {
-        tracker = CoordinateTracker(fetchCurrentLocation: fetchCurrentLocation, observeHeading: observeHeading)
+        tracker = CoordinateTracker(
+            fetchCurrentLocation: fetchCurrentLocation,
+            observeHeading: observeHeading,
+            lastCoordinatePublisher: lastCoordinatePublisher
+        )
+        self.liveSession = liveSession
         self.mapProviders = mapProviders
         self.clipboard = clipboard
         self.urlOpener = urlOpener
@@ -65,11 +73,33 @@ public final class CoordsViewModel {
         }
     }
 
+    public var liveUpdates: LiveUpdatesModel? {
+        liveSession.map { LiveUpdatesModel(endsAt: $0.endsAt) }
+    }
+
+    public var isLiveUpdatesOn: Bool {
+        get { liveSession?.isActive ?? false }
+        set { setLiveUpdates(isOn: newValue) }
+    }
+
+    func setLiveUpdates(isOn: Bool) {
+        guard isOn else {
+            liveSession?.stop()
+            return
+        }
+        liveSession?.start(
+            from: tracker.lastCoordinate,
+            onCoordinate: { [weak tracker] in tracker?.receiveLive($0) },
+            onDenied: { [weak tracker] in tracker?.markDenied() }
+        )
+    }
+
     public func onAppear() async {
         await tracker.onAppear()
     }
 
-    public func trackHeading() async {
+    public func trackHeading(whileActive isActive: Bool = true) async {
+        guard isActive else { return }
         await tracker.trackHeading()
     }
 
@@ -83,7 +113,7 @@ public final class CoordsViewModel {
     }
 
     public func sceneDidBecomeActive() {
-        tracker.retryIfInterrupted()
+        tracker.refreshIfNeeded()
     }
 
     public func performStatusAction() {

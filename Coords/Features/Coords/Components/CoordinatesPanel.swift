@@ -14,6 +14,11 @@ struct CoordinatesPanel: View {
                 onCycleFormat: viewModel.cycleFormat
             )
             .entranceTransition(order: 0)
+            if let liveUpdates = viewModel.liveUpdates {
+                LiveUpdatesToggle(endsAt: liveUpdates.endsAt, isOn: $viewModel.isLiveUpdatesOn)
+                    .glassCard()
+                    .entranceTransition(order: 1)
+            }
             Spacer(minLength: 0)
             CoordinateActions(
                 shareText: viewModel.shareText,
@@ -22,7 +27,7 @@ struct CoordinatesPanel: View {
                 onOpenMaps: viewModel.presentMapPicker,
                 onRefresh: viewModel.refresh
             )
-            .entranceTransition(order: 1)
+            .entranceTransition(order: 2)
         }
         .confirmationDialog("Open in", isPresented: $viewModel.isMapPickerPresented, titleVisibility: .visible) {
             ForEach(viewModel.mapOptions) { option in

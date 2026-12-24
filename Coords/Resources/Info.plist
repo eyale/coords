@@ -30,7 +30,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Coords uses your location to show your current latitude and longitude.</string>
+	<string>Coords shows your current coordinates in the app, in its widgets, and on the Lock Screen while live updates are on. Coords does not collect your location.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

@@ -8,6 +8,10 @@ final class WatchDIContainer {
     private lazy var locationRepository: any LocationRepository = CoreLocationRepository()
     private lazy var headingRepository: any HeadingRepository = CoreLocationHeadingRepository()
 
+    private let lastCoordinatePublisher = WidgetLastCoordinatePublisher(
+        store: QualityGuardedCoordinateStore(store: SharedLastCoordinateStore())
+    )
+
     func makeCoordsScreen() -> some View {
         WatchCoordsView(viewModel: makeViewModel())
     }
@@ -16,7 +20,11 @@ final class WatchDIContainer {
         WatchCoordsViewModel(
             fetchCurrentLocation: DefaultFetchCurrentLocationUseCase(repository: locationRepository),
             observeHeading: DefaultObserveHeadingUseCase(repository: headingRepository),
-            lastCoordinatePublisher: WidgetLastCoordinatePublisher(store: SharedLastCoordinateStore())
+            lastCoordinatePublisher: lastCoordinatePublisher,
+            liveSession: LiveUpdatesSession(
+                observeLiveLocation: DefaultObserveLiveLocationUseCase(repository: CoreLocationLiveRepository()),
+                publisher: lastCoordinatePublisher
+            )
         )
     }
 }

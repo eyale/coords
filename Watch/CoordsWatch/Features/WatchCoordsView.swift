@@ -19,7 +19,7 @@ struct WatchCoordsView: View {
                 .containerBackground(CoordsPalette.nightGradient, for: .navigation)
         }
         .task { await viewModel.onAppear() }
-        .task { await viewModel.trackHeading() }
+        .task(id: scenePhase) { await viewModel.trackHeading(whileActive: scenePhase == .active) }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             viewModel.sceneDidBecomeActive()
@@ -36,7 +36,9 @@ struct WatchCoordsView: View {
         case .coordinates(let card):
             WatchCoordinateList(
                 card: card,
+                liveUpdates: viewModel.liveUpdates,
                 isRefreshDisabled: viewModel.isLoading,
+                isLiveUpdatesOn: $viewModel.isLiveUpdatesOn,
                 onCycleFormat: viewModel.cycleFormat,
                 onRefresh: viewModel.refresh
             )

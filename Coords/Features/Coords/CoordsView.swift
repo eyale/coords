@@ -27,7 +27,7 @@ struct CoordsView: View {
         .frame(maxWidth: .infinity)
         .background { AnimatedBackground() }
         .task { await viewModel.onAppear() }
-        .task { await viewModel.trackHeading() }
+        .task(id: scenePhase) { await viewModel.trackHeading(whileActive: scenePhase == .active) }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             viewModel.sceneDidBecomeActive()

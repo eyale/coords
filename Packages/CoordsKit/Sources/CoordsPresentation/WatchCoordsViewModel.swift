@@ -9,12 +9,15 @@ public final class WatchCoordsViewModel {
 
     public private(set) var secondaryFormat: CoordinateFormat = .dms
     private let tracker: CoordinateTracker
+    private let liveSession: LiveUpdatesSession?
 
     public init(
         fetchCurrentLocation: any FetchCurrentLocationUseCase,
         observeHeading: (any ObserveHeadingUseCase)? = nil,
-        lastCoordinatePublisher: (any LastCoordinatePublishing)? = nil
+        lastCoordinatePublisher: (any LastCoordinatePublishing)? = nil,
+        liveSession: LiveUpdatesSession? = nil
     ) {
+        self.liveSession = liveSession
         tracker = CoordinateTracker(
             fetchCurrentLocation: fetchCurrentLocation,
             observeHeading: observeHeading,
@@ -39,11 +42,33 @@ public final class WatchCoordsViewModel {
         }
     }
 
+    public var liveUpdates: LiveUpdatesModel? {
+        liveSession.map { LiveUpdatesModel(endsAt: $0.endsAt) }
+    }
+
+    public var isLiveUpdatesOn: Bool {
+        get { liveSession?.isActive ?? false }
+        set { setLiveUpdates(isOn: newValue) }
+    }
+
+    func setLiveUpdates(isOn: Bool) {
+        guard isOn else {
+            liveSession?.stop()
+            return
+        }
+        liveSession?.start(
+            from: tracker.lastCoordinate,
+            onCoordinate: { [weak tracker] in tracker?.receiveLive($0) },
+            onDenied: { [weak tracker] in tracker?.markDenied() }
+        )
+    }
+
     public func onAppear() async {
         await tracker.onAppear()
     }
 
-    public func trackHeading() async {
+    public func trackHeading(whileActive isActive: Bool = true) async {
+        guard isActive else { return }
         await tracker.trackHeading()
     }
 
@@ -56,7 +81,7 @@ public final class WatchCoordsViewModel {
     }
 
     public func sceneDidBecomeActive() {
-        tracker.retryIfInterrupted()
+        tracker.refreshIfNeeded()
     }
 
     public func performStatusAction() {

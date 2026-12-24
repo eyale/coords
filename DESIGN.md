@@ -29,6 +29,7 @@ All UI values live in `Packages/CoordsKit/Sources/CoordsDesign`. Views never use
 | `StatusMessageView` | Icon, title, message, one primary action |
 | `PulsingRings` | Radar rings (paused with Reduce Motion) |
 | `AnimatedBackground` | Drifting mesh gradient (iOS 18) or blobs (iOS 17) |
+| `LiveUpdatesToggle` | Live mode switch with status caption (button style on watchOS) |
 | `GlyphRevealSplash` | Launch animation: glyph grows into a window onto the app |
 
 ## Rules

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Coordinate: Codable, Equatable, Sendable {
+public struct Coordinate: Codable, Hashable, Sendable {
     public let latitude: Double
     public let longitude: Double
     public let horizontalAccuracyMeters: Double?
