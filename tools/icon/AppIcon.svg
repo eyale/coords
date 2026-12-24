@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FBFDFD"/>
+      <stop offset="1" stop-color="#DCEBF0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.32" cy="0.22" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coral" cx="0.8" cy="0.85" r="0.55">
+      <stop offset="0" stop-color="#E08B8A" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#E08B8A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arrow" x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#3FA0B8"/>
+      <stop offset="0.55" stop-color="#1F6F86"/>
+      <stop offset="1" stop-color="#10455C"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="shadowNear" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#coral)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g fill="none" stroke="#10455C">
+    <circle cx="512" cy="512" r="300" stroke-opacity="0.07" stroke-width="3"/>
+    <circle cx="512" cy="512" r="400" stroke-opacity="0.045" stroke-width="3"/>
+    <circle cx="512" cy="512" r="210" stroke-opacity="0.09" stroke-width="3"/>
+  </g>
+  <g transform="translate(512 516) scale(0.88) translate(-521 -503)">
+  <g transform="translate(18 64)" opacity="0.30" filter="url(#shadow)">
+    <path d="M 730 294 L 312 478 L 496 528 L 546 712 Z" fill="#10455C" stroke="#10455C" stroke-width="70" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(4 16)" opacity="0.18" filter="url(#shadowNear)">
+    <path d="M 730 294 L 312 478 L 496 528 L 546 712 Z" fill="#10455C" stroke="#10455C" stroke-width="70" stroke-linejoin="round"/>
+  </g>
+  <path d="M 730 294 L 312 478 L 496 528 L 546 712 Z" fill="url(#arrow)" stroke="url(#arrow)" stroke-width="70" stroke-linejoin="round"/>
+  <path d="M 730 294 L 312 478 L 496 528 Z" fill="url(#sheen)" stroke="url(#sheen)" stroke-width="70" stroke-linejoin="round" opacity="0.7"/>
+  </g>
+</svg>
